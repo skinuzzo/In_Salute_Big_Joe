@@ -56,10 +56,12 @@ const TINTS: Record<CoverTint, { bg: string; blob: string }> = {
 
 const HEIGHT = 130;
 
-export function EventCover({ item }: { item: EventItem }) {
+/** size: miniatura quadrata (negli annunci); senza size, copertina larga */
+export function EventCover({ item, size }: { item: EventItem; size?: number }) {
+  const box = size ? { width: size, height: size } : null;
   if (item.image) {
     return (
-      <Image source={item.image} accessibilityLabel={item.imageAlt} style={styles.photo} resizeMode="cover" />
+      <Image source={item.image} accessibilityLabel={item.imageAlt} style={[styles.photo, box]} resizeMode="cover" />
     );
   }
   const cover = item.cover ?? { icon: 'incontro', tint: 'verde' };
@@ -67,12 +69,12 @@ export function EventCover({ item }: { item: EventItem }) {
   const tint = TINTS[cover.tint];
   return (
     // Decorativa: il titolo dell'attività descrive già il contenuto
-    <View style={[styles.illus, { backgroundColor: tint.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[styles.illus, box, { backgroundColor: tint.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[styles.blob, styles.blobA, { backgroundColor: tint.blob }]} />
       <View style={[styles.blob, styles.blobB, { backgroundColor: tint.blob }]} />
-      <View style={styles.dot} />
-      <View style={styles.badge}>
-        <Icon size={48} color={colors.green} strokeWidth={1.8} />
+      {size ? null : <View style={styles.dot} />}
+      <View style={[styles.badge, size ? { width: size * 0.66, height: size * 0.66, borderRadius: size * 0.33 } : null]}>
+        <Icon size={size ? size * 0.36 : 48} color={colors.green} strokeWidth={1.8} />
       </View>
     </View>
   );

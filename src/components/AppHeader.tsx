@@ -14,7 +14,7 @@ export function AppHeader() {
   const { settings, textScale } = useSettings();
   const placeText =
     settings.place.mode === 'demo'
-      ? `Esplorando ${settings.place.label} (esempi)`
+      ? `${settings.place.label} (esempi)`
       : `Vicino a te · ${settings.place.label}`;
 
   return (

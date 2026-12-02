@@ -15,6 +15,8 @@ type Props = {
   intro?: string;
   /** Testo per la lettura automatica; false se lo legge un componente interno */
   readAloud?: string | false;
+  /** Intestazione ridotta (sezioni con le schede): lascia tutto lo schermo all'annuncio */
+  compact?: boolean;
   children: ReactNode;
 };
 
@@ -26,7 +28,7 @@ type ScreenScroll = {
 const ScreenScrollContext = createContext<ScreenScroll>({ scrollToBodyY: () => {} });
 export const useScreenScroll = () => useContext(ScreenScrollContext);
 
-export function Screen({ eyebrow, title, highlight, intro, readAloud, children }: Props) {
+export function Screen({ eyebrow, title, highlight, intro, readAloud, compact = false, children }: Props) {
   useAutoRead(readAloud === false ? null : (readAloud ?? `${title} ${highlight} ${intro ?? ''}`));
   const scrollRef = useRef<ScrollViewInstance>(null);
   const bodyY = useRef(0);
@@ -40,14 +42,17 @@ export function Screen({ eyebrow, title, highlight, intro, readAloud, children }
     <ScrollView
       ref={scrollRef}
       style={styles.scroll}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, compact && styles.contentCompact]}
       keyboardShouldPersistTaps="handled"
     >
-      <AppText variant="eyebrow">{eyebrow}</AppText>
-      <AppText variant="display" accessibilityRole="header" style={styles.title}>
-        {title} <AppText variant="display" color={colors.coralText}>{highlight}</AppText>
+      {compact ? null : <AppText variant="eyebrow">{eyebrow}</AppText>}
+      <AppText variant={compact ? 'title' : 'display'} accessibilityRole="header" style={styles.title}>
+        {title}{' '}
+        <AppText variant={compact ? 'title' : 'display'} color={colors.coralText}>
+          {highlight}
+        </AppText>
       </AppText>
-      {intro ? (
+      {intro && !compact ? (
         <AppText variant="body" color={colors.muted} style={styles.intro}>
           {intro}
         </AppText>
@@ -62,6 +67,7 @@ export function Screen({ eyebrow, title, highlight, intro, readAloud, children }
 const styles = StyleSheet.create({
   scroll: { flex: 1, backgroundColor: colors.cream },
   content: { padding: 18, paddingBottom: 32 },
+  contentCompact: { paddingTop: 10 },
   title: { marginTop: space.xs, marginBottom: space.md },
   intro: { marginBottom: space.md },
   body: { gap: space.md },

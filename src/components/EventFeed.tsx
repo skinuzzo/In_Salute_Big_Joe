@@ -6,6 +6,7 @@ import { Animated, StyleSheet, View } from 'react-native';
 
 import { EVENTS, type EventKind } from '../data/events';
 import { distanceKm } from '../lib/geo';
+import { proposalCandidates } from '../lib/proposals';
 import { useAutoRead } from '../lib/useAutoRead';
 import { hasExamplesNear } from '../lib/useLocate';
 import { usePageFlip } from '../lib/usePageFlip';
@@ -20,16 +21,34 @@ import { EventCard, eventSpeech } from './EventCard';
 import { PageControls } from './PageControls';
 import { useScreenScroll } from './Screen';
 
-/** heading: titolo della sezione, letto prima della scheda con la lettura automatica */
-type Props = { kind: EventKind; what: string; heading: string };
+/**
+ * heading: titolo della sezione, letto prima della scheda con la lettura automatica.
+ * proposal: la prima scheda è la «Proposta per te», scelta dall'app (solo attività ricreative).
+ */
+type Props = { kind: EventKind; what: string; heading: string; proposal?: boolean };
 
-export function EventFeed({ kind, what, heading }: Props) {
+export function EventFeed({ kind, what, heading, proposal = false }: Props) {
   const { settings, update } = useSettings();
   const { choiceFor } = useRegistrations();
   const { center } = settings.place;
   const age = settings.ageGroup;
 
-  const list = useMemo(
+  // «Proposta per te»: un'attività ricreativa vicina dei prossimi giorni. Resta la stessa anche
+  // dopo «Ci sono»; con «Non ci sono» l'app ne propone un'altra.
+  const proposedId = useMemo(
+    () =>
+      proposal
+        ? (proposalCandidates({
+            center,
+            age,
+            radiusKm: settings.radiusKm,
+            isChosen: (id) => choiceFor(id) === 'no',
+          })[0]?.id ?? null)
+        : null,
+    [proposal, center, age, settings.radiusKm, choiceFor],
+  );
+
+  const sorted = useMemo(
     () =>
       EVENTS.filter((e) => e.kind === kind && (!age || !e.ages || e.ages.includes(age)))
         .map((e) => ({ e, km: distanceKm(center, e) }))
@@ -44,6 +63,10 @@ export function EventFeed({ kind, what, heading }: Props) {
         .map(({ e }) => e),
     [kind, center, age, settings.radiusKm],
   );
+  const list = useMemo(() => {
+    const first = sorted.find((e) => e.id === proposedId);
+    return first ? [first, ...sorted.filter((e) => e !== first)] : sorted;
+  }, [sorted, proposedId]);
   const [page, setPage] = usePager(list.length);
   const { scrollToBodyY } = useScreenScroll();
   const feedY = useRef(0);
@@ -61,7 +84,7 @@ export function EventFeed({ kind, what, heading }: Props) {
     farAway
       ? `${heading}. Vicino a te non ci sono ancora attività. Puoi esplorare gli esempi di Roma.`
       : current
-        ? `${heading}. ${what} ${page + 1} di ${list.length}. ${eventSpeech(current, center, choiceFor(current.id) === 'yes')}`
+        ? `${heading}. ${current.id === proposedId ? 'Proposta per te. ' : ''}${what} ${page + 1} di ${list.length}. ${eventSpeech(current, center, choiceFor(current.id) === 'yes')}`
         : `${heading}. Nessuna attività entro ${settings.radiusKm} chilometri.`,
   );
 
@@ -103,7 +126,13 @@ export function EventFeed({ kind, what, heading }: Props) {
   return (
     <View style={styles.feed} onLayout={(e) => (feedY.current = e.nativeEvent.layout.y)}>
       <Animated.View style={flip.style}>
-        <EventCard key={list[page].id} item={list[page]} center={center} />
+        <EventCard
+          key={list[page].id}
+          item={list[page]}
+          center={center}
+          counter={`${page + 1} di ${list.length}`}
+          proposal={list[page].id === proposedId}
+        />
         <Animated.View pointerEvents="none" style={[styles.shade, { opacity: flip.shade }]} />
       </Animated.View>
       <PageControls
@@ -111,6 +140,7 @@ export function EventFeed({ kind, what, heading }: Props) {
         total={list.length}
         onChange={(next) => flip.flipTo(next, next > page ? 1 : -1)}
         what={what}
+        showCount={false}
       />
     </View>
   );

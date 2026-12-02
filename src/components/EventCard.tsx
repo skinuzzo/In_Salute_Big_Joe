@@ -1,6 +1,8 @@
-// Scheda «giornale del quartiere»: una attività alla volta, con dati chiari e due grandi scelte.
+// Scheda «giornale»: un annuncio alla volta, pensato per stare tutto in uno schermo di telefono
+// senza scorrere. Miniatura accanto al titolo, data e luogo in breve, descrizione apribile,
+// e le due grandi scelte «Ci sono» / «Non ci sono».
 import { router } from 'expo-router';
-import { CalendarDays, ExternalLink, MapPin, Star, Users, Volume2 } from 'lucide-react-native';
+import { CalendarDays, Clock, ExternalLink, MapPin, Sparkles, Star, Users, Volume2 } from 'lucide-react-native';
 import { useState, type ReactNode } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,7 +17,16 @@ import { Button } from './Button';
 import { Card } from './Card';
 import { EventCover } from './EventCover';
 
-type Props = { item: EventItem; center: Coords };
+type Props = {
+  item: EventItem;
+  center: Coords;
+  /** «3 di 12»: posizione nell'elenco, mostrata nella testata */
+  counter?: string;
+  /** Annuncio scelto dall'app come «Proposta per te» */
+  proposal?: boolean;
+};
+
+const THUMB = 92;
 
 /** «9:00 – 13:00» → «dalle 9:00 alle 13:00», «10:30» → «alle 10:30» */
 function spokenTime(time: string) {
@@ -41,19 +52,42 @@ export function eventSpeech(item: EventItem, center: Coords, going: boolean): st
     .join(' ');
 }
 
-/** Riga compatta con icona: «Quando» e «Dove» in poco spazio */
-function InfoRow({ icon, text, a11y }: { icon: ReactNode; text: string; a11y: string }) {
+/** Riga breve con icona */
+function Info({
+  icon,
+  text,
+  a11y,
+  small,
+  style,
+}: {
+  icon: ReactNode;
+  text: string;
+  a11y: string;
+  small?: boolean;
+  style?: object;
+}) {
   return (
-    <View style={styles.infoRow} accessible accessibilityLabel={a11y}>
-      <View style={styles.infoIcon}>{icon}</View>
-      <AppText variant="body" weight="bold" style={styles.flex}>
+    <View style={[styles.info, style]} accessible accessibilityLabel={a11y}>
+      {icon}
+      <AppText variant={small ? 'small' : 'body'} weight="bold" style={styles.shrink} numberOfLines={1}>
         {text}
       </AppText>
     </View>
   );
 }
 
-export function EventCard({ item, center }: Props) {
+function Pill({ icon, text, a11y }: { icon: ReactNode; text: string; a11y?: string }) {
+  return (
+    <View style={styles.pill} accessible accessibilityLabel={a11y ?? text}>
+      {icon}
+      <AppText variant="label" weight="bold" color={colors.white} style={styles.spaced} numberOfLines={1}>
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+export function EventCard({ item, center, counter, proposal }: Props) {
   const { choiceFor } = useRegistrations();
   const { attend, decline } = useAttend();
   const [expanded, setExpanded] = useState(false);
@@ -63,8 +97,9 @@ export function EventCard({ item, center }: Props) {
   const total = item.baseAttendance + (going ? 1 : 0);
   const km = distanceKm(center, item);
 
-  const attendanceLabel = `${total === 1 ? 'persona ha' : 'persone hanno'} detto «Ci sono»`;
-  const attendanceA11y = `${total} ${attendanceLabel}${going ? ', compresa la tua scelta' : ''}. Numeri di esempio.`;
+  const attendanceA11y = `${total} ${total === 1 ? 'persona ha' : 'persone hanno'} detto «Ci sono»${
+    going ? ', compresa la tua scelta' : ''
+  }. Numeri di esempio.`;
 
   const onYes = () => {
     if (going) {
@@ -78,19 +113,12 @@ export function EventCard({ item, center }: Props) {
 
   return (
     <Card style={styles.card}>
-      <View style={styles.rule} />
+      {/* Testata: sezione, posizione nell'elenco, «esempio» */}
       <View style={styles.masthead}>
-        <AppText variant="label" weight="bold" color={colors.green2} style={styles.mastLeft}>
-          {item.kind === 'pubblici' ? 'SALUTE PUBBLICA' : 'GIORNALE DEL QUARTIERE'}
+        <AppText variant="label" weight="bold" color={colors.green2} style={styles.mastLeft} numberOfLines={1}>
+          {item.kind === 'pubblici' ? 'SALUTE PUBBLICA' : 'DAL QUARTIERE'}
+          {counter ? ` · ${counter}` : ''}
         </AppText>
-        {item.featured ? (
-          <View style={styles.featured}>
-            <Star size={14} color={colors.white} fill={colors.white} />
-            <AppText variant="label" weight="bold" color={colors.white} style={styles.spaced}>
-              IN EVIDENZA
-            </AppText>
-          </View>
-        ) : null}
         <View style={styles.exampleTag}>
           <AppText variant="label" weight="bold" color={colors.coralText}>
             ESEMPIO
@@ -98,23 +126,48 @@ export function EventCard({ item, center }: Props) {
         </View>
       </View>
 
-      <AppText variant="subtitle" accessibilityRole="header" style={styles.title}>
-        {item.title}
-      </AppText>
-
-      <EventCover item={item} />
+      {/* Miniatura accanto al titolo */}
+      <View style={styles.headRow}>
+        <EventCover item={item} size={THUMB} />
+        <View style={styles.headText}>
+          {proposal ? (
+            <Pill icon={<Sparkles size={14} color={colors.white} />} text="PER TE" a11y="Proposta per te" />
+          ) : item.featured ? (
+            <Pill icon={<Star size={14} color={colors.white} fill={colors.white} />} text="IN EVIDENZA" />
+          ) : null}
+          <AppText variant="subtitle" accessibilityRole="header" numberOfLines={3}>
+            {item.title}
+          </AppText>
+        </View>
+        <Pressable
+          onPress={() => speak(eventSpeech(item, center, going))}
+          accessibilityRole="button"
+          accessibilityLabel="Ascolta l’annuncio"
+          hitSlop={6}
+          style={({ pressed }) => [styles.listen, pressed && { opacity: 0.75 }]}
+        >
+          <Volume2 size={24} color={colors.green} />
+        </Pressable>
+      </View>
 
       <View style={styles.infoBox}>
-        <InfoRow
-          icon={<CalendarDays size={22} color={colors.green} />}
-          text={`${eventDay(item)} · ${item.time}`}
+        <Info
+          icon={<CalendarDays size={20} color={colors.green} />}
+          text={eventDay(item)}
           a11y={`Quando: ${eventDay(item)}, ${item.time}`}
         />
-        <InfoRow
-          icon={<MapPin size={22} color={colors.green} />}
-          text={`${item.zone} · ${formatDistance(km)}`}
-          a11y={`Dove: ${item.zone}, a ${formatDistance(km)}`}
-        />
+        <Info icon={<Clock size={16} color={colors.green} />} text={item.time} a11y={`Orario: ${item.time}`} small />
+        <View style={styles.infoRow}>
+          <View style={[styles.info, styles.shrink]} accessible accessibilityLabel={`Dove: ${item.zone}, a ${formatDistance(km)}`}>
+            <MapPin size={16} color={colors.green} />
+            <AppText variant="small" weight="bold" style={styles.shrink} numberOfLines={1}>
+              {item.zone}
+            </AppText>
+            <AppText variant="small" weight="bold" color={colors.green2} numberOfLines={1} style={styles.noShrink}>
+              · {formatDistance(km)}
+            </AppText>
+          </View>
+        </View>
       </View>
 
       {/* Descrizione in breve; «Leggi tutto» la apre per intero */}
@@ -128,51 +181,51 @@ export function EventCard({ item, center }: Props) {
         <AppText variant="body" color={colors.muted} numberOfLines={expanded ? undefined : 2}>
           {item.description}
         </AppText>
-        <AppText variant="small" weight="bold" color={colors.green2}>
-          {expanded ? 'Mostra meno ▲' : 'Leggi tutto ▼'}
-        </AppText>
+        {expanded && item.info ? (
+          <AppText variant="small" color={colors.muted} style={styles.source}>
+            «Sito ufficiale» apre una pagina di: {item.info.source}. Sono informazioni sul tema, non su questo
+            evento di esempio.
+          </AppText>
+        ) : null}
       </Pressable>
 
-      <View style={styles.tools}>
-        <Button
-          label="Ascolta"
-          icon={<Volume2 size={22} color={colors.green} />}
-          onPress={() => speak(eventSpeech(item, center, going))}
-          accessibilityLabel="Ascolta l’annuncio"
-          style={styles.flex}
-        />
+      {/* «Leggi tutto» e «Sito ufficiale» sulla stessa riga */}
+      <View style={styles.links}>
+        <Pressable
+          onPress={() => setExpanded((e) => !e)}
+          accessibilityRole="button"
+          accessibilityState={{ expanded }}
+          accessibilityLabel={expanded ? 'Mostra meno' : 'Leggi tutta la descrizione'}
+          style={({ pressed }) => [styles.link, pressed && { opacity: 0.7 }]}
+        >
+          <AppText variant="small" weight="bold" color={colors.green2}>
+            {expanded ? 'Mostra meno ▲' : 'Leggi tutto ▼'}
+          </AppText>
+        </Pressable>
         {item.info ? (
-          <Button
-            label="Sito ufficiale"
-            icon={<ExternalLink size={22} color={colors.green} />}
+          <Pressable
             onPress={() => void Linking.openURL(item.info!.url).catch(() => {})}
+            accessibilityRole="link"
             accessibilityLabel="Scopri di più sul sito ufficiale"
-            accessibilityHint={`Apre nel browser il sito: ${item.info.source}`}
-            style={styles.flex}
-          />
+            accessibilityHint={`Apre nel browser il sito: ${item.info.source}. Informazioni sul tema, non su questo evento di esempio.`}
+            style={({ pressed }) => [styles.link, styles.linkOfficial, pressed && { opacity: 0.7 }]}
+          >
+            <ExternalLink size={18} color={colors.green} />
+            <AppText variant="small" weight="bold">
+              Sito ufficiale
+            </AppText>
+          </Pressable>
         ) : null}
       </View>
-      {item.info ? (
-        <AppText variant="label" color={colors.muted}>
-          Fonte: {item.info.source} (informazioni sul tema, non su questo evento di esempio)
-        </AppText>
-      ) : null}
 
-      {/* Quante persone partecipano: una riga, con numero grande */}
+      {/* Partecipanti in una riga, poi le due scelte */}
       <View style={styles.attend} accessible accessibilityLabel={attendanceA11y} accessibilityLiveRegion="polite">
-        <View style={styles.attendIcon}>
-          <Users size={18} color={colors.white} strokeWidth={2.2} />
-        </View>
-        <View style={styles.flex}>
-          <AppText variant="body" weight="bold">
-            <AppText variant="subtitle">{total}</AppText> {attendanceLabel}
-          </AppText>
-          <AppText variant="label" color={going ? colors.coralText : colors.muted} weight={going ? 'bold' : undefined}>
-            {going ? 'Ci sei anche tu! · Numeri di esempio' : 'Numeri di esempio'}
-          </AppText>
-        </View>
+        <Users size={20} color={colors.coralText} strokeWidth={2.4} />
+        <AppText variant="small" weight="bold" style={styles.shrink}>
+          {total} hanno detto «Ci sono»{going ? ', anche tu!' : ''}
+          <AppText variant="label" color={colors.muted}> · esempio</AppText>
+        </AppText>
       </View>
-
       <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Parteciperai?">
         <Button
           label="Ci sono"
@@ -192,33 +245,28 @@ export function EventCard({ item, center }: Props) {
           style={styles.flex}
         />
       </View>
-
-      {choice ? (
-        <AppText variant="small" weight="bold" color={colors.green2} accessibilityLiveRegion="polite">
-          {going
-            ? 'È nelle tue Iscrizioni. Tocca «Ci sono» per vedere il punto di ritrovo.'
-            : 'Hai scelto «Non ci sono». Puoi cambiare idea quando vuoi.'}
-        </AppText>
-      ) : null}
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: 8, padding: 14 },
+  card: { gap: 7, padding: 12, borderTopWidth: 4, borderTopColor: colors.green },
   flex: { flex: 1 },
-  rule: { height: 4, backgroundColor: colors.green, borderRadius: 2 },
-  masthead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingBottom: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
-  },
+  shrink: { flexShrink: 1 },
+  noShrink: { flexShrink: 0 },
+  masthead: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   mastLeft: { flex: 1, letterSpacing: 0.5 },
   spaced: { letterSpacing: 0.5 },
-  featured: {
+  exampleTag: {
+    borderWidth: 1.5,
+    borderColor: colors.coralText,
+    borderRadius: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+  },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  headText: { flex: 1, gap: 4, alignItems: 'flex-start' },
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
@@ -227,37 +275,32 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
-  exampleTag: {
-    borderWidth: 1.5,
-    borderColor: colors.coralText,
-    borderRadius: 8,
-    paddingHorizontal: 6,
-    paddingVertical: 1,
-  },
-  title: { marginTop: 2 },
-  infoBox: { backgroundColor: colors.cream, borderRadius: radius.sm, paddingVertical: 8, paddingHorizontal: 10, gap: 6 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  infoIcon: { width: 26, alignItems: 'center' },
-  desc: { gap: 2, minHeight: 48 },
-  tools: { flexDirection: 'row', gap: 10 },
-  attend: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
+  infoBox: { backgroundColor: colors.cream, borderRadius: radius.sm, paddingVertical: 6, paddingHorizontal: 10, gap: 2 },
+  infoRow: { flexDirection: 'row', gap: 10 },
+  info: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  desc: { gap: 0 },
+  source: { marginTop: 4 },
+  listen: {
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: colors.soft,
-    borderRadius: radius.md,
-    paddingVertical: 6,
-    paddingHorizontal: 10,
-    borderLeftWidth: 5,
-    borderLeftColor: colors.coral,
-  },
-  attendIcon: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',
+    alignSelf: 'flex-start',
   },
+  links: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  link: { minHeight: 48, justifyContent: 'center' },
+  linkOfficial: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  attend: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   choices: { flexDirection: 'row', gap: 10 },
 });

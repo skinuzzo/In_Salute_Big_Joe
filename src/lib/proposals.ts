@@ -1,7 +1,7 @@
 // «Proposta per te» (sezione «Vicini»): l'app propone da sola un'attività RICREATIVA vicina
 // (movimento, compagnia, cultura: mai controlli, screening o vaccini) dei prossimi tre giorni,
-// adatta alla fascia d'età scelta e non ancora scelta dalla persona. Solo un invito gentile:
-// nessun giudizio, nessun punteggio, nessuna pressione.
+// adatta alla fascia d'età scelta e non ancora scelta dalla persona. Diventa la prima scheda della
+// sezione «Vicini», con l'etichetta «Proposta per te»: un invito gentile, senza giudizi né pressioni.
 import { EVENTS, type EventItem } from '../data/events';
 import type { AgeGroup } from '../state/SettingsContext';
 import { eventDates } from './calendar';
@@ -32,14 +32,3 @@ export function proposalCandidates({ center, age, radiusKm, isChosen, now = new 
     .sort((a, b) => a.e.dayOffset! - b.e.dayOffset! || a.km - b.km)
     .map(({ e }) => e);
 }
-
-// Frasi d'invito: neutre, senza promesse sulla salute
-const INVITES = [
-  'Un’occasione per uscire di casa e stare in compagnia.',
-  'Ti va di provarci? Puoi andare anche solo per curiosità.',
-  'Due passi, due chiacchiere e qualche volto nuovo del quartiere.',
-  'Se ti va, porta con te un’amica, un vicino o un familiare.',
-] as const;
-
-export const inviteFor = (item: EventItem) =>
-  INVITES[[...item.id].reduce((n, ch) => n + ch.charCodeAt(0), 0) % INVITES.length];

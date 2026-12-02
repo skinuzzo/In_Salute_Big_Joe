@@ -11,8 +11,8 @@ export default function PubbliciScreen() {
       eyebrow="Salute pubblica · ASL e Comune"
       title="Prendersi cura di sé,"
       highlight="insieme."
-      intro="Controlli gratuiti, campagne di vaccinazione e attività per stare in movimento."
       readAloud={false}
+      compact
     >
       <EventFeed kind="pubblici" what="Iniziativa" heading="Iniziative pubbliche per la salute" />
 

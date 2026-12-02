@@ -9,7 +9,7 @@
 InSalute è un'app mobile (Android e iOS) **non commerciale**, pensata soprattutto per le persone **over 65**. Aiuta a:
 
 - conoscere **iniziative pubbliche per la salute** in stile ASL e Comune: screening e controlli gratuiti, informazioni sulle campagne di vaccinazione, attività fisica, con il link alla **pagina ufficiale sul tema** (Ministero della Salute, Istituto Superiore di Sanità, Regione Lazio);
-- ricevere nella sezione «Vicini» una **«Proposta per te»**: un'attività ricreativa vicina dei prossimi giorni (movimento, compagnia, cultura: mai controlli sanitari), con un promemoria facoltativo sul telefono;
+- trovare come prima scheda della sezione «Vicini» una **«Proposta per te»**: un'attività ricreativa vicina dei prossimi giorni (movimento, compagnia, cultura: mai controlli sanitari), con un promemoria facoltativo sul telefono;
 - scoprire **attività di quartiere** vicine, soprattutto di movimento (passeggiate, ginnastica dolce, tai chi, nordic walking…);
 - coltivare **piccole buone abitudini** quotidiane, una carta alla volta, con serie di giorni e traguardi da festeggiare;
 - tenere a portata di mano le attività scelte, con il **punto di ritrovo** e, nell'app installata, l'aggiunta automatica al **calendario del telefono**;
@@ -48,7 +48,7 @@ Se il telefono non si collega (ad esempio su reti aziendali o pubbliche), avvia 
 npm run web
 ```
 
-Comoda da proiettare durante una presentazione: su schermo grande l'app compare dentro la sagoma di uno smartphone (390 × 844 punti), con le stesse dimensioni che ha sul telefono. Alcune funzioni del telefono, come la vibrazione, il calendario e i promemoria, nel browser non sono disponibili.
+Comoda da proiettare durante una presentazione: su schermo grande l'app compare dentro la sagoma di uno smartphone (390 × 844 punti), con le stesse dimensioni che ha sul telefono (se la finestra è bassa, la sagoma si rimpicciolisce in proporzione). Alcune funzioni del telefono, come la vibrazione, il calendario e i promemoria, nel browser non sono disponibili.
 
 ### Calendario del telefono: serve l'app installata
 
@@ -64,8 +64,8 @@ I promemoria della «Proposta del giorno» sono notifiche locali e funzionano an
 ## Percorso demo (5 minuti)
 
 1. **Benvenuto** — ingrandisci il testo con «A+», prova «Ascolta questa pagina», poi «Esplora gli esempi di Roma».
-2. **Pubblici** (prima pagina) — il primo annuncio **in evidenza** è l'open day degli **screening gratuiti**: «Scopri di più sul sito ufficiale» apre la pagina del Ministero della Salute. Scorri con «Successiva →», tocca «Ci sono» e guarda crescere il numero dei partecipanti (nell'app installata l'attività finisce anche nel calendario del telefono).
-3. **Vicini** — in cima la **«Proposta per te»**, un'attività ricreativa scelta dall'app: tocca «Proponimi altro» o «Ci sono». Sotto, le attività di movimento nel quartiere (tai chi, nordic walking, ginnastica dolce…).
+2. **Pubblici** (prima pagina) — il primo annuncio **in evidenza** è l'open day degli **screening gratuiti**: «Sito ufficiale» apre la pagina del Ministero della Salute. Scorri con «Successiva →», tocca «Ci sono» e guarda crescere il numero dei partecipanti (nell'app installata l'attività finisce anche nel calendario del telefono).
+3. **Vicini** — la prima scheda, con l'etichetta «PER TE», è la **«Proposta per te»**: un'attività ricreativa scelta dall'app (con «Non ci sono» ne propone un'altra). Poi le attività di movimento nel quartiere (tai chi, nordic walking, ginnastica dolce…).
 4. **Iscrizioni** — «Vedi punto di ritrovo» mostra la mappa del luogo.
 5. **Consigli** — le buone abitudini sono carte da sfogliare: tocca «L'ho fatto!», festa con coriandoli e il mazzo passa da solo alla carta successiva. Su «Allena la mente» si sblocca il traguardo «Tutte provate».
 6. **Aiuto** (in alto in ogni pagina) — 112, 116117, medico, farmacia e persona di fiducia.
@@ -85,9 +85,9 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 | 5 | Accanto al medico e al farmacista | Ogni sezione rimanda a medico di famiglia, farmacista e SSN; il bottone «Aiuto» porta al 112 in ogni pagina. |
 | 6 | Nessun intervento sui farmaci | Nessun consiglio, confronto o dose. Le iniziative sui vaccini sono solo **informative** sulle campagne pubbliche e rimandano al medico o al farmacista. |
 | 7 | Nessuna scorciatoia | Nessun acquisto, prezzo o modo per ottenere farmaci. |
-| 8 | Fonti ufficiali e dati sintetici | Eventi, orari e partecipanti sono **esempi inventati** (segnati «Esempio») in zone reali di Roma; confini dei comuni ISTAT; consigli generali ispirati a OMS e Ministero della Salute. I link «Scopri di più» portano solo a pagine di enti pubblici sul **tema** dell'iniziativa, mai a pagine dell'evento di esempio. |
+| 8 | Fonti ufficiali e dati sintetici | Eventi, orari e partecipanti sono **esempi inventati** (segnati «Esempio») in zone reali di Roma; confini dei comuni ISTAT; consigli generali ispirati a OMS e Ministero della Salute. I link «Sito ufficiale» portano solo a pagine di enti pubblici sul **tema** dell'iniziativa, mai a pagine dell'evento di esempio. |
 
-**Privacy.** Impostazioni, scelte, diario delle buone abitudini e numeri utili restano **solo sul telefono**: nessun server, nessun account, nessun tracciamento. Il comune viene riconosciuto sul telefono con i confini ufficiali ISTAT, con la posizione arrotondata a circa 100 m. L'unico collegamento esterno automatico sono le tessere della mappa di OpenStreetMap, che mostrano il luogo dell'attività, non la posizione di chi usa l'app; i siti ufficiali si aprono nel browser solo se si tocca «Scopri di più». Il calendario del telefono riceve solo le attività scelte con «Ci sono» (InSalute non legge gli altri appuntamenti) e i promemoria sono notifiche locali, programmate sul telefono senza alcun server.
+**Privacy.** Impostazioni, scelte, diario delle buone abitudini e numeri utili restano **solo sul telefono**: nessun server, nessun account, nessun tracciamento. Il comune viene riconosciuto sul telefono con i confini ufficiali ISTAT, con la posizione arrotondata a circa 100 m. L'unico collegamento esterno automatico sono le tessere della mappa di OpenStreetMap, che mostrano il luogo dell'attività, non la posizione di chi usa l'app; i siti ufficiali si aprono nel browser solo se si tocca «Sito ufficiale». Il calendario del telefono riceve solo le attività scelte con «Ci sono» (InSalute non legge gli altri appuntamenti) e i promemoria sono notifiche locali, programmate sul telefono senza alcun server.
 
 ## Accessibilità
 
@@ -98,7 +98,7 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 - Contrasto dei colori conforme almeno a WCAG AA.
 - Tutti i bottoni hanno un'area di tocco di almeno 56 pt.
 - Un contenuto alla volta, con pulsanti «Precedente» e «Successiva» al posto dello scorrimento laterale: la pagina si volta come quella di un giornale e si riparte dall'inizio dell'articolo.
-- Annunci compatti: data e luogo in due righe, descrizione breve con «Leggi tutto».
+- Ogni annuncio sta in uno schermo di telefono, senza scorrere: miniatura, data, orario e luogo in breve, descrizione con «Leggi tutto».
 - Etichette per i lettori dello schermo dei telefoni, e lettura ad alta voce con la sintesi vocale del telefono.
 - Le animazioni di festa nella sezione «Consigli» si disattivano se sul telefono è attivo «Riduci movimento» (o con l'interruttore in «Tu»).
 - Interruttori grandi con lo stato scritto («Attivo» / «Spento»), non affidato solo al colore.
@@ -158,7 +158,7 @@ npm run comuni       # riscarica e semplifica i confini comunali ISTAT
 - **Confini dei comuni:** ISTAT, *Confini delle unità amministrative a fini statistici* 2026 (versione generalizzata) ed *Elenco dei comuni italiani*. Licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it), dati semplificati per l'app.
 - **Mappe:** © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), licenza ODbL. Anche le coordinate dei punti di ritrovo sono state verificate su OpenStreetMap.
 - **Copertine illustrate:** realizzate per il progetto con le icone Lucide.
-- **Link «Scopri di più»:** pagine pubbliche di Ministero della Salute (salute.gov.it, donailsangue.salute.gov.it), Istituto Superiore di Sanità (issalute.it), Regione Lazio e portale nazionale del Fascicolo sanitario elettronico; indirizzi verificati a dicembre 2026.
+- **Link «Sito ufficiale»:** pagine pubbliche di Ministero della Salute (salute.gov.it, donailsangue.salute.gov.it), Istituto Superiore di Sanità (issalute.it), Regione Lazio e portale nazionale del Fascicolo sanitario elettronico; indirizzi verificati a dicembre 2026.
 - **Prototipo grafico originale:** realizzato dal team con uno strumento di grafica online; l'export HTML è conservato solo in locale e non è pubblicato.
 
 ## Licenza

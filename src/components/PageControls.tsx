@@ -4,21 +4,24 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from './AppText';
 import { Button } from './Button';
 
-type Props = { page: number; total: number; onChange: (page: number) => void; what: string };
+/** showCount: false se la posizione («3 di 12») è già scritta nella scheda */
+type Props = { page: number; total: number; onChange: (page: number) => void; what: string; showCount?: boolean };
 
-export function PageControls({ page, total, onChange, what }: Props) {
+export function PageControls({ page, total, onChange, what, showCount = true }: Props) {
   if (total <= 1) return null;
   return (
     <View style={styles.wrap}>
-      <AppText
-        variant="body"
-        weight="bold"
-        align="center"
-        accessibilityLiveRegion="polite"
-        accessibilityLabel={`${what} ${page + 1} di ${total}`}
-      >
-        {what} {page + 1} di {total}
-      </AppText>
+      {showCount ? (
+        <AppText
+          variant="body"
+          weight="bold"
+          align="center"
+          accessibilityLiveRegion="polite"
+          accessibilityLabel={`${what} ${page + 1} di ${total}`}
+        >
+          {what} {page + 1} di {total}
+        </AppText>
+      ) : null}
       <View style={styles.row}>
         <Button
           label="← Precedente"

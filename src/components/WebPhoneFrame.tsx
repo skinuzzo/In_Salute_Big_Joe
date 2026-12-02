@@ -1,5 +1,7 @@
 // Anteprima nel browser (demo su localhost): l'app si mostra con le dimensioni di uno
 // smartphone (390 × 844 punti), al centro della pagina, come su un telefono vero.
+// Se la finestra è più bassa del telefono, la sagoma si rimpicciolisce in proporzione
+// (non si accorcia): dentro, l'app resta sempre 390 × 844.
 // Se la finestra è già piccola (per esempio un telefono che apre la pagina) occupa tutto lo schermo.
 // Sul telefono (iOS e Android) questo componente non aggiunge nulla.
 import type { ReactNode } from 'react';
@@ -15,14 +17,15 @@ export function WebPhoneFrame({ children }: { children: ReactNode }) {
   const { width, height } = useWindowDimensions();
   if (Platform.OS !== 'web') return <>{children}</>;
 
-  // Finestra stretta o bassa: niente cornice, tutto lo spazio all'app
-  const framed = width >= PHONE.width + BORDER * 2 + MARGIN * 2 && height >= 600;
+  // Finestra stretta (per esempio un telefono che apre la pagina): niente cornice
+  const framed = width >= PHONE.width + BORDER * 2 + MARGIN * 2 && height >= 480;
   if (!framed) return <View style={styles.fill}>{children}</View>;
 
-  const phoneHeight = Math.min(PHONE.height + BORDER * 2, height - MARGIN * 2);
+  const outerH = PHONE.height + BORDER * 2;
+  const scale = Math.min(1, (height - MARGIN * 2) / outerH, (width - MARGIN * 2) / (PHONE.width + BORDER * 2));
   return (
     <View style={styles.page}>
-      <View style={[styles.phone, { height: phoneHeight }]}>{children}</View>
+      <View style={[styles.phone, { height: outerH, transform: [{ scale }] }]}>{children}</View>
     </View>
   );
 }
@@ -31,6 +34,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   page: {
     flex: 1,
+    overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#dfe7dd',
