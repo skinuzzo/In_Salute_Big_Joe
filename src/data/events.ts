@@ -38,7 +38,44 @@ export type EventItem = {
   baseAttendance: number;
   /** Fasce d'età a cui è rivolta l'attività. Assente = per tutti */
   ages?: AgeGroup[];
+  /** Annuncio in evidenza: mostrato per primo */
+  featured?: boolean;
+  /** Pagina ufficiale sul TEMA (non sull'evento, che è di esempio) */
+  info?: OfficialInfo;
 };
+
+export type OfficialInfo = { url: string; source: string };
+
+// Pagine ufficiali sui temi delle iniziative pubbliche (indirizzi verificati a dicembre 2026).
+// Rimandano solo a enti pubblici: Ministero della Salute, Istituto Superiore di Sanità,
+// Regione Lazio, portale nazionale del Fascicolo sanitario elettronico.
+const MINISTERO = 'Ministero della Salute';
+const ISS = 'Istituto Superiore di Sanità';
+const INFO = {
+  influenza: { url: 'https://www.salute.gov.it/new/it/faq/faq-influenza-e-vaccinazione-antinfluenzale/', source: MINISTERO },
+  screening: { url: 'https://www.salute.gov.it/new/it/faq/faq-screening-tumori/', source: MINISTERO },
+  pressione: {
+    url: 'https://www.issalute.it/index.php/la-salute-dalla-a-alla-z-menu/i/ipertensione-arteriosa-o-pressione-alta',
+    source: ISS,
+  },
+  glicemia: { url: 'https://www.issalute.it/index.php/la-salute-dalla-a-alla-z-menu/d/diabete-generalita', source: ISS },
+  vista: {
+    url: 'https://www.salute.gov.it/new/it/tema/prevenzione-ipovisione-e-cecita/giornata-mondiale-della-vista/',
+    source: MINISTERO,
+  },
+  casa: {
+    url: 'https://www.salute.gov.it/new/it/tema/piano-nazionale-della-prevenzione/prevenire-gli-incidenti-domestici/',
+    source: MINISTERO,
+  },
+  caregiver: { url: 'https://www.regione.lazio.it/cittadini/sociale-famiglie/caregiver-familiare', source: 'Regione Lazio' },
+  fascicolo: { url: 'https://www.fascicolosanitario.gov.it/', source: 'Fascicolo sanitario elettronico (portale nazionale)' },
+  movimento: {
+    url: 'https://www.salute.gov.it/new/it/tema/malattie-cardio-cerebrovascolari/la-prevenzione-primaria-nellanziano-oltre-65-anni/',
+    source: MINISTERO,
+  },
+  memoria: { url: 'https://www.salute.gov.it/new/it/faq/faq-demenze/', source: MINISTERO },
+  sangue: { url: 'https://www.donailsangue.salute.gov.it/it/sangue-pagina/domande-e-risposte-faq/', source: MINISTERO },
+} satisfies Record<string, OfficialInfo>;
 
 // Fasce d'età ricorrenti
 const OVER: AgeGroup[] = ['Over 65'];
@@ -88,6 +125,10 @@ const photo = {
     image: require('../../assets/images/famiglia.jpg'),
     imageAlt: 'Una giovane operatrice sanitaria insieme a due persone anziane in un giardino fiorito',
   },
+  screening: {
+    image: require('../../assets/images/screening.jpg'),
+    imageAlt: 'Una signora anziana sorridente, accompagnata dalla figlia, in un ambulatorio con il personale sanitario sullo sfondo',
+  },
   taiChi: {
     image: require('../../assets/images/tai-chi.jpg'),
     imageAlt: 'Un gruppo di persone fa tai chi in un parco, al mattino',
@@ -111,6 +152,7 @@ export const EVENTS: EventItem[] = [
     ...photo.assistenza,
     baseAttendance: 38,
     ages: SENIOR,
+    info: INFO.influenza,
   },
   {
     id: 'pub-antinfluenzale-info-montesacro',
@@ -126,6 +168,7 @@ export const EVENTS: EventItem[] = [
     lng: 12.53531,
     cover: { icon: 'vaccino', tint: 'cielo' },
     baseAttendance: 21,
+    info: INFO.influenza,
   },
   {
     id: 'pub-pressione-trastevere',
@@ -142,6 +185,7 @@ export const EVENTS: EventItem[] = [
     ...photo.pressione,
     baseAttendance: 27,
     ages: ADULT,
+    info: INFO.pressione,
   },
   {
     id: 'pub-glicemia-esquilino',
@@ -158,22 +202,25 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'goccia', tint: 'pesca' },
     baseAttendance: 19,
     ages: ADULT,
+    info: INFO.glicemia,
   },
   {
-    id: 'pub-prevenzione-sangiovanni',
+    id: 'pub-screening-sangiovanni',
     kind: 'pubblici',
-    title: 'Sportello sugli screening gratuiti del SSN',
-    dayOffset: 3,
-    time: '10:00 – 13:00',
+    title: 'Open day degli screening gratuiti',
+    dayOffset: 1,
+    time: '9:00 – 13:00',
     zone: 'San Giovanni',
     address: 'Piazza di San Giovanni in Laterano, Roma',
     description:
-      'Operatori sanitari spiegano come funzionano i programmi di screening gratuiti del Servizio sanitario nazionale e come si riceve l’invito a casa. Per le tue domande personali, rivolgiti al tuo medico di famiglia.',
+      'Giornata dedicata ai programmi di screening gratuiti del Servizio sanitario nazionale per la prevenzione dei tumori del seno, del collo dell’utero e del colon-retto, per le fasce d’età previste. Il personale della ASL spiega come funzionano, controlla se rientri nei programmi e ti aiuta a prenotare il tuo esame gratuito. Porta con te la tessera sanitaria. Gli esiti arrivano dalla ASL: per ogni domanda parla con il tuo medico di famiglia.',
     lat: 41.88689,
     lng: 12.50455,
-    ...photo.infermiera,
-    baseAttendance: 23,
+    ...photo.screening,
+    baseAttendance: 41,
     ages: ADULT,
+    featured: true,
+    info: INFO.screening,
   },
   {
     id: 'pub-vista-trieste',
@@ -190,6 +237,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'occhio', tint: 'sabbia' },
     baseAttendance: 16,
     ages: SENIOR,
+    info: INFO.vista,
   },
   {
     id: 'pub-casa-sicura-flaminio',
@@ -206,6 +254,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'casa', tint: 'verde' },
     baseAttendance: 14,
     ages: SENIOR,
+    info: INFO.casa,
   },
   {
     id: 'pub-caregiver-eur',
@@ -222,6 +271,7 @@ export const EVENTS: EventItem[] = [
     ...photo.famiglia,
     baseAttendance: 12,
     ages: ADULT,
+    info: INFO.caregiver,
   },
   {
     id: 'pub-digitale-pigneto',
@@ -238,6 +288,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'telefono', tint: 'cielo' },
     baseAttendance: 11,
     ages: SENIOR,
+    info: INFO.fascicolo,
   },
   {
     id: 'pub-camminata-monteverde',
@@ -253,6 +304,7 @@ export const EVENTS: EventItem[] = [
     lng: 12.46158,
     cover: { icon: 'alberi', tint: 'verde' },
     baseAttendance: 31,
+    info: INFO.movimento,
   },
   {
     id: 'pub-biblioteca-testaccio',
@@ -269,6 +321,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'mente', tint: 'sabbia' },
     baseAttendance: 15,
     ages: SENIOR,
+    info: INFO.memoria,
   },
   {
     id: 'pub-ginnastica-ostia',
@@ -285,6 +338,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'movimento', tint: 'cielo' },
     baseAttendance: 24,
     ages: OVER,
+    info: INFO.movimento,
   },
   {
     id: 'pub-donazione-sangue',
@@ -301,6 +355,7 @@ export const EVENTS: EventItem[] = [
     cover: { icon: 'cuore', tint: 'pesca' },
     baseAttendance: 33,
     ages: UNDER_65,
+    info: INFO.sangue,
   },
 
   // ——— Vicini: il giornale del quartiere, soprattutto movimento e benessere ———

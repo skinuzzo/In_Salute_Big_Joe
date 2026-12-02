@@ -8,10 +8,11 @@
 
 InSalute è un'app mobile (Android e iOS) **non commerciale**, pensata soprattutto per le persone **over 65**. Aiuta a:
 
-- conoscere **iniziative pubbliche per la salute** in stile ASL e Comune: controlli gratuiti, informazioni sulle campagne di vaccinazione, attività fisica;
+- conoscere **iniziative pubbliche per la salute** in stile ASL e Comune: screening e controlli gratuiti, informazioni sulle campagne di vaccinazione, attività fisica, con il link alla **pagina ufficiale sul tema** (Ministero della Salute, Istituto Superiore di Sanità, Regione Lazio);
+- ricevere nella sezione «Vicini» una **«Proposta per te»**: un'attività ricreativa vicina dei prossimi giorni (movimento, compagnia, cultura: mai controlli sanitari), con un promemoria facoltativo sul telefono;
 - scoprire **attività di quartiere** vicine, soprattutto di movimento (passeggiate, ginnastica dolce, tai chi, nordic walking…);
-- coltivare **piccole buone abitudini** quotidiane, con serie di giorni e traguardi da festeggiare;
-- tenere a portata di mano le attività scelte, con il **punto di ritrovo**;
+- coltivare **piccole buone abitudini** quotidiane, una carta alla volta, con serie di giorni e traguardi da festeggiare;
+- tenere a portata di mano le attività scelte, con il **punto di ritrovo** e, nell'app installata, l'aggiunta automatica al **calendario del telefono**;
 - trovare subito **aiuto**: il bottone «Aiuto», in ogni pagina, porta al 112, al 116117 e ai numeri del proprio medico, della farmacia e di una persona di fiducia.
 
 Il progetto è nato al **Long Life Hack**, hackathon in ambito sanitario e sociale.
@@ -47,18 +48,29 @@ Se il telefono non si collega (ad esempio su reti aziendali o pubbliche), avvia 
 npm run web
 ```
 
-Comoda da proiettare durante una presentazione. Alcune funzioni del telefono, come la vibrazione, nel browser non sono disponibili.
+Comoda da proiettare durante una presentazione: su schermo grande l'app compare dentro la sagoma di uno smartphone (390 × 844 punti), con le stesse dimensioni che ha sul telefono. Alcune funzioni del telefono, come la vibrazione, il calendario e i promemoria, nel browser non sono disponibili.
+
+### Calendario del telefono: serve l'app installata
+
+L'aggiunta automatica al calendario usa la libreria `expo-calendar`, che **non funziona in Expo Go**. In Expo Go l'app non si blocca: in «Tu» spiega che la funzione è disponibile nell'app installata. Per provarla serve una *development build*, per esempio sul simulatore iOS (serve Xcode) o su un telefono Android collegato:
+
+```bash
+npx expo run:ios
+npx expo run:android
+```
+
+I promemoria della «Proposta del giorno» sono notifiche locali e funzionano anche in Expo Go.
 
 ## Percorso demo (5 minuti)
 
 1. **Benvenuto** — ingrandisci il testo con «A+», prova «Ascolta questa pagina», poi «Esplora gli esempi di Roma».
-2. **Pubblici** (prima pagina) — iniziative per la salute: controlli gratuiti, campagna antinfluenzale, screening. Scorri con «Successiva →», tocca «Ci sono» e guarda crescere il numero dei partecipanti.
-3. **Vicini** — attività di movimento nel quartiere (tai chi, nordic walking, ginnastica dolce…).
+2. **Pubblici** (prima pagina) — il primo annuncio **in evidenza** è l'open day degli **screening gratuiti**: «Scopri di più sul sito ufficiale» apre la pagina del Ministero della Salute. Scorri con «Successiva →», tocca «Ci sono» e guarda crescere il numero dei partecipanti (nell'app installata l'attività finisce anche nel calendario del telefono).
+3. **Vicini** — in cima la **«Proposta per te»**, un'attività ricreativa scelta dall'app: tocca «Proponimi altro» o «Ci sono». Sotto, le attività di movimento nel quartiere (tai chi, nordic walking, ginnastica dolce…).
 4. **Iscrizioni** — «Vedi punto di ritrovo» mostra la mappa del luogo.
-5. **Consigli** — tocca «L'ho fatto!» su «Allena la mente»: coriandoli e nuovo traguardo «Tutte provate».
+5. **Consigli** — le buone abitudini sono carte da sfogliare: tocca «L'ho fatto!», festa con coriandoli e il mazzo passa da solo alla carta successiva. Su «Allena la mente» si sblocca il traguardo «Tutte provate».
 6. **Aiuto** (in alto in ogni pagina) — 112, 116117, medico, farmacia e persona di fiducia.
-7. **Tu** — contrasto elevato, testo in grassetto, lettura automatica, velocità della voce.
-8. Alla fine: **Tu › Reimposta la demo** riporta tutto come al primo avvio.
+7. **Tu** — contrasto elevato, testo in grassetto, lettura automatica, velocità della voce; in «Calendario e promemoria» accendi la «Proposta del giorno» e scegli l'ora.
+8. Alla fine: **Tu › Reimposta la demo** riporta tutto come al primo avvio (e toglie dal calendario e dai promemoria ciò che l'app aveva creato).
 
 ## Principi del progetto
 
@@ -73,9 +85,9 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 | 5 | Accanto al medico e al farmacista | Ogni sezione rimanda a medico di famiglia, farmacista e SSN; il bottone «Aiuto» porta al 112 in ogni pagina. |
 | 6 | Nessun intervento sui farmaci | Nessun consiglio, confronto o dose. Le iniziative sui vaccini sono solo **informative** sulle campagne pubbliche e rimandano al medico o al farmacista. |
 | 7 | Nessuna scorciatoia | Nessun acquisto, prezzo o modo per ottenere farmaci. |
-| 8 | Fonti ufficiali e dati sintetici | Eventi, orari e partecipanti sono **esempi inventati** (segnati «Esempio») in zone reali di Roma; confini dei comuni ISTAT; consigli generali ispirati a OMS e Ministero della Salute. |
+| 8 | Fonti ufficiali e dati sintetici | Eventi, orari e partecipanti sono **esempi inventati** (segnati «Esempio») in zone reali di Roma; confini dei comuni ISTAT; consigli generali ispirati a OMS e Ministero della Salute. I link «Scopri di più» portano solo a pagine di enti pubblici sul **tema** dell'iniziativa, mai a pagine dell'evento di esempio. |
 
-**Privacy.** Impostazioni, scelte, diario delle buone abitudini e numeri utili restano **solo sul telefono**: nessun server, nessun account, nessun tracciamento. Il comune viene riconosciuto sul telefono con i confini ufficiali ISTAT, con la posizione arrotondata a circa 100 m. L'unico collegamento esterno sono le tessere della mappa di OpenStreetMap, che mostrano il luogo dell'attività, non la posizione di chi usa l'app.
+**Privacy.** Impostazioni, scelte, diario delle buone abitudini e numeri utili restano **solo sul telefono**: nessun server, nessun account, nessun tracciamento. Il comune viene riconosciuto sul telefono con i confini ufficiali ISTAT, con la posizione arrotondata a circa 100 m. L'unico collegamento esterno automatico sono le tessere della mappa di OpenStreetMap, che mostrano il luogo dell'attività, non la posizione di chi usa l'app; i siti ufficiali si aprono nel browser solo se si tocca «Scopri di più». Il calendario del telefono riceve solo le attività scelte con «Ci sono» (InSalute non legge gli altri appuntamenti) e i promemoria sono notifiche locali, programmate sul telefono senza alcun server.
 
 ## Accessibilità
 
@@ -96,7 +108,7 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 - [Expo](https://expo.dev) SDK 58 e React Native, in TypeScript.
 - Expo Router per la navigazione.
 - AsyncStorage per il salvataggio locale.
-- expo-speech, expo-haptics ed expo-location.
+- expo-speech, expo-haptics, expo-location, expo-calendar (calendario del telefono) ed expo-notifications (solo notifiche locali).
 
 ### Struttura
 
@@ -106,7 +118,8 @@ src/
                   benvenuto e «Serve aiuto?» (aiuto.tsx)
   components/     componenti dell'interfaccia (bottoni, schede, interruttori, mappa, intestazione)
   data/           eventi di esempio (events.ts), buone abitudini (habits.ts), confini dei comuni ISTAT
-  lib/            funzioni di supporto (distanze, salvataggio, voce, lettura automatica, vibrazione)
+  lib/            funzioni di supporto (distanze, salvataggio, voce, lettura automatica, vibrazione,
+                  calendario, proposte, promemoria)
   state/          impostazioni, iscrizioni, messaggi
   theme/          colori, font e dimensioni
 assets/
@@ -123,6 +136,7 @@ scripts/
 npm start            # avvia l'anteprima (Expo Go)
 npm run web          # anteprima nel browser
 npm run typecheck    # controllo dei tipi TypeScript
+npm run lint         # controllo del codice (ESLint)
 npm run icone        # rigenera logo e icone dell'app
 npm run comuni       # riscarica e semplifica i confini comunali ISTAT
 ```
@@ -134,7 +148,7 @@ npm run comuni       # riscarica e semplifica i confini comunali ISTAT
 - **Foto** (tutte controllate perché non abbiano marchi o scritte visibili):
   - `caffe.jpg`, `passeggiata.jpg`, `orto.jpg`: [Pexels](https://www.pexels.com), licenza Pexels (uso gratuito);
   - `ballo.jpg`: [StockSnap](https://stocksnap.io), licenza CC0;
-  - `pressione.jpg`, `infermiera.jpg`, `assistenza.jpg`, `famiglia.jpg`: agilemktg1 su Flickr ([1](https://www.flickr.com/photos/68716695@N06/29609189672), [2](https://www.flickr.com/photos/68716695@N06/29095571713), [3](https://www.flickr.com/photos/68716695@N06/29609199652), [4](https://www.flickr.com/photos/68716695@N06/29609189022)), Public Domain Mark;
+  - `pressione.jpg`, `infermiera.jpg`, `assistenza.jpg`, `famiglia.jpg`, `screening.jpg`: agilemktg1 su Flickr ([1](https://www.flickr.com/photos/68716695@N06/29609189672), [2](https://www.flickr.com/photos/68716695@N06/29095571713), [3](https://www.flickr.com/photos/68716695@N06/29609199652), [4](https://www.flickr.com/photos/68716695@N06/29609189022), [5](https://www.flickr.com/photos/68716695@N06/29720272855)), Public Domain Mark;
   - `acquagym.jpg`: [rawpixel](https://www.rawpixel.com/image/9658111/image-face-people-public-domain), CC0;
   - `nordic-walking.jpg`: [WrS.tm.pl su Flickr](https://www.flickr.com/photos/161233402@N07/40525075783), CC0;
   - `tai-chi.jpg`: [GeorgeTan#5 su Flickr](https://www.flickr.com/photos/198109102@N06/52929020559), CC0 (bordi rifilati, cartello sullo sfondo sfocato).
@@ -143,6 +157,7 @@ npm run comuni       # riscarica e semplifica i confini comunali ISTAT
 - **Confini dei comuni:** ISTAT, *Confini delle unità amministrative a fini statistici* 2026 (versione generalizzata) ed *Elenco dei comuni italiani*. Licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it), dati semplificati per l'app.
 - **Mappe:** © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), licenza ODbL. Anche le coordinate dei punti di ritrovo sono state verificate su OpenStreetMap.
 - **Copertine illustrate:** realizzate per il progetto con le icone Lucide.
+- **Link «Scopri di più»:** pagine pubbliche di Ministero della Salute (salute.gov.it, donailsangue.salute.gov.it), Istituto Superiore di Sanità (issalute.it), Regione Lazio e portale nazionale del Fascicolo sanitario elettronico; indirizzi verificati a dicembre 2026.
 - **Prototipo grafico originale:** realizzato dal team con uno strumento di grafica online; l'export HTML è conservato solo in locale e non è pubblicato.
 
 ## Licenza

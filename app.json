@@ -21,7 +21,9 @@
       "package": "it.insalute.app",
       "permissions": [
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
+        "ACCESS_FINE_LOCATION",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR"
       ]
     },
     "web": {
@@ -47,6 +49,19 @@
         "expo-location",
         {
           "locationWhenInUsePermission": "InSalute usa la tua posizione solo sul telefono, per mostrarti le attività vicine. Non viene inviata a nessuno."
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "InSalute aggiunge al calendario del telefono le attività a cui dici «Ci sono» e le toglie se cambi idea. Non legge né invia i tuoi appuntamenti."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#173d34",
+          "enableRemoteNotifications": false
         }
       ]
     ],

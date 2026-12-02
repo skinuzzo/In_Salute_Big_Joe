@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../../components/AppText';
 import { Notice } from '../../components/Card';
-import { HabitCard } from '../../components/HabitCard';
+import { HabitDeck } from '../../components/HabitDeck';
 import { Screen } from '../../components/Screen';
 import { CHEERS, HABITS, dayMessage } from '../../data/habits';
 import { successFeedback } from '../../lib/haptics';
@@ -55,11 +55,8 @@ export default function ConsigliScreen() {
       title="Buone abitudini,"
       highlight="un sorriso alla volta."
       intro="Scegli quello che ti va, quando ti va. Ogni gesto conta!"
-      readAloud={
-        ready
-          ? `Buone abitudini. Oggi hai fatto ${done} buone abitudini su ${total}. ${dayMessage(done, total)}`
-          : false
-      }
+      // La lettura automatica è quella del mazzo di carte (legge la carta visibile)
+      readAloud={false}
     >
       {/* Riepilogo di oggi */}
       <View
@@ -137,11 +134,7 @@ export default function ConsigliScreen() {
       <AppText variant="title" accessibilityRole="header" style={styles.section}>
         Le buone abitudini di oggi
       </AppText>
-      {ready
-        ? HABITS.map((h) => (
-            <HabitCard key={h.id} habit={h} done={doneToday.has(h.id)} onToggle={() => onToggle(h.id)} />
-          ))
-        : null}
+      {ready ? <HabitDeck doneToday={doneToday} onToggle={onToggle} /> : null}
 
       {/* Traguardi */}
       <View style={styles.sectionRow}>

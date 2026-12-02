@@ -1,14 +1,14 @@
 // Scheda «giornale del quartiere»: una attività alla volta, con dati chiari e due grandi scelte.
 import { router } from 'expo-router';
-import { Users, Volume2 } from 'lucide-react-native';
-import { StyleSheet, View } from 'react-native';
+import { ExternalLink, Star, Users, Volume2 } from 'lucide-react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
 import { eventDay, type EventItem } from '../data/events';
 import { distanceKm, formatDistance, type Coords } from '../lib/geo';
 import { speak } from '../lib/speech';
+import { useAttend } from '../lib/useAttend';
 import { useRegistrations } from '../state/RegistrationsContext';
 import { useSettings } from '../state/SettingsContext';
-import { useToast } from '../state/ToastContext';
 import { colors, radius } from '../theme/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -28,13 +28,17 @@ function spokenTime(time: string) {
 export function eventSpeech(item: EventItem, center: Coords, going: boolean): string {
   const people = item.baseAttendance + (going ? 1 : 0);
   return [
+    item.featured ? 'In evidenza.' : '',
     `${item.title}.`,
     `${eventDay(item)}, ${spokenTime(item.time)}.`,
     `${item.zone}, a ${formatDistance(distanceKm(center, item))}.`,
     item.description,
     `${people} persone hanno detto «Ci sono»${going ? ', compresa la tua scelta' : ''}.`,
     'È un’attività di esempio.',
-  ].join(' ');
+    item.info ? `Puoi saperne di più sul tema sul sito ufficiale: ${item.info.source}.` : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
 
 function Meta({ label, value }: { label: string; value: string }) {
@@ -49,8 +53,8 @@ function Meta({ label, value }: { label: string; value: string }) {
 }
 
 export function EventCard({ item, center }: Props) {
-  const { choiceFor, setChoice } = useRegistrations();
-  const toast = useToast();
+  const { choiceFor } = useRegistrations();
+  const { attend, decline } = useAttend();
   const { textScale } = useSettings();
   const choice = choiceFor(item.id);
   const going = choice === 'yes';
@@ -66,18 +70,10 @@ export function EventCard({ item, center }: Props) {
       router.navigate('/iscrizioni');
       return;
     }
-    setChoice(item.id, 'yes');
-    toast.show('Fatto! L’attività è nelle tue Iscrizioni.');
+    void attend(item);
   };
 
-  const onNo = () => {
-    if (going) {
-      setChoice(item.id, 'no');
-      toast.show('Va bene, l’attività è stata tolta dalle tue Iscrizioni.');
-      return;
-    }
-    setChoice(item.id, 'no');
-  };
+  const onNo = () => decline(item, going);
 
   return (
     <Card>
@@ -92,6 +88,15 @@ export function EventCard({ item, center }: Props) {
           </AppText>
         </View>
       </View>
+
+      {item.featured ? (
+        <View style={styles.featured}>
+          <Star size={18} color={colors.white} fill={colors.white} />
+          <AppText variant="label" weight="bold" color={colors.white} style={styles.metaLabel}>
+            IN EVIDENZA
+          </AppText>
+        </View>
+      ) : null}
 
       <AppText variant="title" accessibilityRole="header">
         {item.title}
@@ -115,6 +120,21 @@ export function EventCard({ item, center }: Props) {
         icon={<Volume2 size={22} color={colors.green} />}
         onPress={() => speak(eventSpeech(item, center, going))}
       />
+
+      {/* Pagina ufficiale sul tema: l'evento è di esempio, il sito è vero */}
+      {item.info ? (
+        <View style={styles.info}>
+          <Button
+            label="Scopri di più sul sito ufficiale"
+            icon={<ExternalLink size={22} color={colors.green} />}
+            onPress={() => void Linking.openURL(item.info!.url).catch(() => {})}
+            accessibilityHint={`Apre nel browser il sito: ${item.info.source}`}
+          />
+          <AppText variant="small" color={colors.muted}>
+            Fonte: {item.info.source}. Informazioni sul tema, non su questo evento di esempio.
+          </AppText>
+        </View>
+      ) : null}
 
       {/* Quante persone partecipano: ben visibile, con numero grande */}
       <View style={styles.attend} accessible accessibilityLabel={attendanceA11y} accessibilityLiveRegion="polite">
@@ -196,6 +216,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
+  featured: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    backgroundColor: colors.coralText,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+  },
+  info: { gap: 6 },
   metaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   metaCell: {
     flexGrow: 1,

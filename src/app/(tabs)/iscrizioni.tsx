@@ -12,14 +12,13 @@ import { Screen } from '../../components/Screen';
 import { eventById, eventDay, type EventItem } from '../../data/events';
 import { distanceKm, formatDistance } from '../../lib/geo';
 import { useRegistrations } from '../../state/RegistrationsContext';
+import { useAttend } from '../../lib/useAttend';
 import { useSettings } from '../../state/SettingsContext';
-import { useToast } from '../../state/ToastContext';
 import { colors, radius } from '../../theme/theme';
 
 function RegistrationCard({ item }: { item: EventItem }) {
   const [open, setOpen] = useState(false);
-  const { remove } = useRegistrations();
-  const toast = useToast();
+  const { unregister } = useAttend();
   const { settings } = useSettings();
   const km = distanceKm(settings.place.center, item);
 
@@ -49,10 +48,7 @@ function RegistrationCard({ item }: { item: EventItem }) {
       <Button
         label="Rimuovi iscrizione"
         accessibilityHint="Toglie questa attività dalle tue iscrizioni"
-        onPress={() => {
-          remove(item.id);
-          toast.show('Iscrizione rimossa.');
-        }}
+        onPress={() => unregister(item.id)}
       />
     </Card>
   );

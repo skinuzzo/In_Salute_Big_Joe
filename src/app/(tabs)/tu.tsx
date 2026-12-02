@@ -2,7 +2,7 @@
 // Leggere meglio · Ascoltare · Tocco e movimento · Lettore dello schermo · Aiuto · Zona ed età.
 // Tutto resta sul telefono.
 import { router } from 'expo-router';
-import { MapPin, Phone, RotateCcw, Volume2 } from 'lucide-react-native';
+import { Bell, CalendarPlus, MapPin, Phone, RotateCcw, Volume2 } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 
@@ -11,12 +11,21 @@ import { Button } from '../../components/Button';
 import { Card, Notice } from '../../components/Card';
 import { Screen } from '../../components/Screen';
 import { ToggleRow } from '../../components/ToggleRow';
+import { calendarSupport, removeAllFromCalendar } from '../../lib/calendar';
+import { cancelDailyReminders, remindersSupported, requestReminderPermission, scheduleDailyReminders } from '../../lib/dailyReminder';
 import { speak, stopSpeaking } from '../../lib/speech';
 import { removeAllData } from '../../lib/storage';
 import { useLocate } from '../../lib/useLocate';
 import { useScreenReader } from '../../lib/useScreenReader';
 import { useRegistrations } from '../../state/RegistrationsContext';
-import { AGE_GROUPS, DEFAULT_SETTINGS, RADIUS_OPTIONS, SPEECH_RATES, useSettings } from '../../state/SettingsContext';
+import {
+  AGE_GROUPS,
+  DEFAULT_SETTINGS,
+  PROPOSAL_HOURS,
+  RADIUS_OPTIONS,
+  SPEECH_RATES,
+  useSettings,
+} from '../../state/SettingsContext';
 import { colors, radius, textLevels } from '../../theme/theme';
 
 function SectionTitle({ children }: { children: string }) {
@@ -35,11 +44,36 @@ export default function TuScreen() {
   const isWeb = Platform.OS === 'web';
   const { clearAll } = useRegistrations();
   const [confirmReset, setConfirmReset] = useState(false);
+  const [reminderMsg, setReminderMsg] = useState<string | null>(null);
+  const calSupport = calendarSupport();
+
+  // Proposta del giorno: il permesso per le notifiche si chiede solo quando la persona la accende
+  const toggleProposal = async (on: boolean) => {
+    setReminderMsg(null);
+    if (!on) {
+      update({ dailyProposal: false });
+      await cancelDailyReminders();
+      return;
+    }
+    if (!remindersSupported()) {
+      setReminderMsg('Il promemoria funziona sul telefono, non in questa anteprima sul computer.');
+      return;
+    }
+    if (!(await requestReminderPermission())) {
+      setReminderMsg('Per ricevere il promemoria, permetti le notifiche a InSalute nelle impostazioni del telefono.');
+      return;
+    }
+    update({ dailyProposal: true });
+    await scheduleDailyReminders(settings.proposalHour);
+  };
 
   // Riporta l'app come al primo avvio. Con onboarded = false si torna alla schermata di
   // benvenuto; le buone abitudini ripartono con lo storico di esempio.
   const resetDemo = async () => {
     stopSpeaking();
+    // Prima si tolgono gli eventi del calendario e i promemoria creati dall'app
+    await removeAllFromCalendar();
+    await cancelDailyReminders();
     await removeAllData();
     clearAll();
     update(DEFAULT_SETTINGS);
@@ -298,6 +332,69 @@ export default function TuScreen() {
         {needsSettings ? <Button label="Apri le impostazioni del telefono" onPress={openSettings} /> : null}
       </Card>
 
+      <SectionTitle>Calendario e promemoria</SectionTitle>
+      <Card>
+        <ToggleRow
+          label="Aggiungi al calendario del telefono"
+          description={
+            calSupport === 'ok'
+              ? 'Quando dici «Ci sono», l’attività va nel calendario con un promemoria un’ora prima. Se cambi idea, viene tolta.'
+              : calSupport === 'expo-go'
+                ? 'Quando dici «Ci sono», l’attività va nel calendario. Funziona nell’app installata, non in questa anteprima.'
+                : 'Quando dici «Ci sono», l’attività va nel calendario (solo sul telefono).'
+          }
+          value={settings.calendar}
+          onChange={(v) => update({ calendar: v })}
+        />
+        <View style={styles.note}>
+          <CalendarPlus size={22} color={colors.green2} />
+          <AppText variant="small" color={colors.muted} style={styles.flex}>
+            InSalute scrive nel calendario solo le attività che scegli tu, e non legge i tuoi altri appuntamenti.
+          </AppText>
+        </View>
+        <ToggleRow
+          label="Proposta del giorno"
+          description={`Ogni giorno alle ${settings.proposalHour}:00 il telefono ti ricorda di guardare l’attività proposta per te.`}
+          value={settings.dailyProposal}
+          onChange={(v) => void toggleProposal(v)}
+        />
+        {reminderMsg ? (
+          <AppText variant="body" weight="bold" color={colors.coralText} accessibilityLiveRegion="polite">
+            {reminderMsg}
+          </AppText>
+        ) : null}
+        {reminderMsg && remindersSupported() ? (
+          <Button label="Apri le impostazioni del telefono" onPress={() => void Linking.openSettings()} />
+        ) : null}
+        {settings.dailyProposal ? (
+          <>
+            <AppText variant="body" weight="bold">
+              A che ora?
+            </AppText>
+            <View style={styles.grid} accessibilityRole="radiogroup" accessibilityLabel="Ora della proposta del giorno">
+              {PROPOSAL_HOURS.map((h) => (
+                <Button
+                  key={h}
+                  label={`${h}:00`}
+                  accessibilityLabel={`alle ${h}`}
+                  variant="choice"
+                  toggle
+                  selected={settings.proposalHour === h}
+                  onPress={() => update({ proposalHour: h })}
+                  style={styles.hourItem}
+                />
+              ))}
+            </View>
+          </>
+        ) : null}
+        <View style={styles.note}>
+          <Bell size={22} color={colors.green2} />
+          <AppText variant="small" color={colors.muted} style={styles.flex}>
+            Il promemoria è creato sul telefono: nessun dato viene inviato e puoi spegnerlo quando vuoi.
+          </AppText>
+        </View>
+      </Card>
+
       <SectionTitle>Demo</SectionTitle>
       <Card>
         <AppText variant="subtitle" accessibilityRole="header">
@@ -305,7 +402,7 @@ export default function TuScreen() {
         </AppText>
         <AppText variant="body" color={colors.muted}>
           Riporta l’app come al primo avvio: cancella impostazioni, iscrizioni, buone abitudini e numeri salvati su
-          questo telefono.
+          questo telefono, e toglie dal calendario le attività aggiunte da InSalute.
         </AppText>
         {confirmReset ? (
           <View style={styles.confirm} accessibilityLiveRegion="polite">
@@ -354,5 +451,7 @@ const styles = StyleSheet.create({
   gridItem: { flexGrow: 1, flexBasis: '45%' },
   radiusItem: { flexGrow: 1, flexBasis: '28%' },
   rateItem: { flexGrow: 1, flexBasis: '28%' },
+  hourItem: { flexGrow: 1, flexBasis: '20%' },
+  note: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
   confirm: { gap: 10, padding: 14, borderRadius: radius.md, backgroundColor: '#fdf1ec', borderWidth: 2, borderColor: '#f3c6b6' },
 });

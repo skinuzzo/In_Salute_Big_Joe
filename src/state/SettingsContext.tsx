@@ -49,7 +49,15 @@ export type Settings = {
   haptics: boolean;
   reduceMotion: boolean;
   contacts: Contacts;
+  /** «Ci sono» aggiunge l'attività al calendario del telefono */
+  calendar: boolean;
+  /** Proposta del giorno: notifica locale creata sul telefono, nessun server */
+  dailyProposal: boolean;
+  /** Ora della proposta del giorno (0–23) */
+  proposalHour: number;
 };
+
+export const PROPOSAL_HOURS = [8, 9, 10, 16] as const;
 
 export const DEMO_PLACE: PlaceSetting = { mode: 'demo', center: ROME_DEMO_CENTER, label: 'Roma' };
 
@@ -66,6 +74,9 @@ export const DEFAULT_SETTINGS: Settings = {
   haptics: true,
   reduceMotion: false,
   contacts: { medico: '', farmacia: '', fiduciaNome: '', fiduciaTel: '' },
+  calendar: true,
+  dailyProposal: false,
+  proposalHour: 9,
 };
 
 const phone = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\d+ ]/g, '').slice(0, 20) : '');
@@ -114,6 +125,9 @@ function sanitize(raw: Partial<Settings> | null): Settings {
       fiduciaNome: name(c.fiduciaNome),
       fiduciaTel: phone(c.fiduciaTel),
     },
+    calendar: bool(s.calendar, d.calendar),
+    dailyProposal: bool(s.dailyProposal, d.dailyProposal),
+    proposalHour: (PROPOSAL_HOURS as readonly number[]).includes(s.proposalHour) ? s.proposalHour : d.proposalHour,
   };
 }
 

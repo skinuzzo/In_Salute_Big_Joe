@@ -47,5 +47,11 @@ Sviluppo per Milestone approvate dall'utente, una alla volta, con stop per il te
 - Accessibilità in «Tu»: dimensione testo, grassetto, contrasto elevato, lettura automatica (`useAutoRead`, in pausa se è attivo il lettore dello schermo), velocità voce, vibrazione, riduci animazioni.
 - Consigli: abitudini generali (fonti OMS/Ministero della Salute) in `src/data/habits.ts`; diario solo locale, storico iniziale di esempio dichiarato come tale.
 - Ogni evento/attività mostrato è etichettato come **attività di esempio**; le scelte «Ci sono» non sono prenotazioni.
+- Pubblici non mostra l'invito a scegliere la fascia d'età (si sceglie in «Tu»).
+- Anteprima web: `WebPhoneFrame` mostra l'app nella sagoma di uno smartphone 390 × 844 su schermi grandi.
+- Iniziative pubbliche: campo `info` con la **pagina ufficiale sul tema** (solo enti pubblici, costanti `INFO` in `events.ts`), bottone «Scopri di più sul sito ufficiale» + nota «informazioni sul tema, non su questo evento di esempio». L'annuncio con `featured: true` (open day degli screening gratuiti) va sempre per primo.
+- «Proposta per te» (`ProposalCard`, `lib/proposals.ts`): solo nella sezione **Vicini** e solo attività **ricreative** (`kind: 'vicini'`, mai iniziative sanitarie), dei prossimi 3 giorni, non ancora scelte, vicine e adatte all'età; tono d'invito, mai giudicante. Toccando il promemoria si apre «Vicini». «Proposta del giorno» in «Tu»: notifiche **locali** (`lib/dailyReminder.ts`), testo generico perché le date di esempio sono relative a oggi; spenta di default.
+- «Ci sono» passa sempre da `useAttend` (scelta + calendario + messaggio). Calendario (`lib/calendar.ts`, expo-calendar): solo nell'app installata, **non in Expo Go** né sul web; gli id creati sono salvati in locale e tolti con «Non ci sono», «Rimuovi iscrizione» e «Reimposta la demo».
+- Consigli: mazzo di carte (`HabitDeck`), una abitudine alla volta, avanzamento automatico dopo «L'ho fatto!».
 - Sorgente originale: `Testo.txt` (da non modificare; serve come riferimento). È **escluso da Git** (`.gitignore`) perché contiene nomi di servizi commerciali: non va pubblicato.
 - Nessun nome di marca nemmeno nell'interfaccia (es. niente nomi di sistemi operativi o lettori di schermo: «lettore dello schermo del telefono»).

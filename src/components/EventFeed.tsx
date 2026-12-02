@@ -31,8 +31,13 @@ export function EventFeed({ kind, what, heading }: Props) {
       EVENTS.filter((e) => e.kind === kind && (!age || !e.ages || e.ages.includes(age)))
         .map((e) => ({ e, km: distanceKm(center, e) }))
         .filter(({ km }) => km <= settings.radiusKm)
-        // Prima le più vicine nel tempo (oggi, domani…), poi le più vicine a te
-        .sort((a, b) => (a.e.dayOffset ?? 99) - (b.e.dayOffset ?? 99) || a.km - b.km)
+        // Prima l'annuncio in evidenza, poi le più vicine nel tempo (oggi, domani…), poi le più vicine a te
+        .sort(
+          (a, b) =>
+            Number(!!b.e.featured) - Number(!!a.e.featured) ||
+            (a.e.dayOffset ?? 99) - (b.e.dayOffset ?? 99) ||
+            a.km - b.km,
+        )
         .map(({ e }) => e),
     [kind, center, age, settings.radiusKm],
   );
