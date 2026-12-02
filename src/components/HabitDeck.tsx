@@ -13,6 +13,7 @@ import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
 import { HabitCard } from './HabitCard';
+import { useScreenScroll } from './Screen';
 
 const NATIVE = Platform.OS !== 'web';
 const ADVANCE_MS = 1500;
@@ -54,6 +55,8 @@ export function HabitDeck({ doneToday, onToggle }: Props) {
   const [dir, setDir] = useState(1);
   const [reviewing, setReviewing] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deckY = useRef(0);
+  const { scrollToBodyY } = useScreenScroll();
   const done = doneToday.size;
   const allDone = done === total && !reviewing;
   const habit = HABITS[index];
@@ -68,6 +71,8 @@ export function HabitDeck({ doneToday, onToggle }: Props) {
     clearTimer();
     setDir(d);
     setIndex((i + total) % total);
+    // La nuova carta si vede dall'inizio
+    scrollToBodyY(deckY.current, true);
   };
 
   const toggle = () => {
@@ -113,7 +118,7 @@ export function HabitDeck({ doneToday, onToggle }: Props) {
   }
 
   return (
-    <View style={styles.deck}>
+    <View style={styles.deck} onLayout={(e) => (deckY.current = e.nativeEvent.layout.y)}>
       <AppText variant="body" weight="bold" color={colors.green2} align="center">
         Carta {index + 1} di {total}
       </AppText>

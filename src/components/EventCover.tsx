@@ -54,7 +54,7 @@ const TINTS: Record<CoverTint, { bg: string; blob: string }> = {
   cielo: { bg: '#e1edf0', blob: '#c8dfe5' },
 };
 
-const HEIGHT = 190;
+const HEIGHT = 130;
 
 export function EventCover({ item }: { item: EventItem }) {
   if (item.image) {
@@ -72,7 +72,7 @@ export function EventCover({ item }: { item: EventItem }) {
       <View style={[styles.blob, styles.blobB, { backgroundColor: tint.blob }]} />
       <View style={styles.dot} />
       <View style={styles.badge}>
-        <Icon size={64} color={colors.green} strokeWidth={1.8} />
+        <Icon size={48} color={colors.green} strokeWidth={1.8} />
       </View>
     </View>
   );
@@ -101,9 +101,9 @@ const styles = StyleSheet.create({
     top: 34,
   },
   badge: {
-    width: 120,
-    height: 120,
-    borderRadius: 60,
+    width: 92,
+    height: 92,
+    borderRadius: 46,
     backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',

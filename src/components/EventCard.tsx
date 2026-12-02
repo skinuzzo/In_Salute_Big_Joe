@@ -1,14 +1,14 @@
 // Scheda «giornale del quartiere»: una attività alla volta, con dati chiari e due grandi scelte.
 import { router } from 'expo-router';
-import { ExternalLink, Star, Users, Volume2 } from 'lucide-react-native';
-import { Linking, StyleSheet, View } from 'react-native';
+import { CalendarDays, ExternalLink, MapPin, Star, Users, Volume2 } from 'lucide-react-native';
+import { useState, type ReactNode } from 'react';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { eventDay, type EventItem } from '../data/events';
 import { distanceKm, formatDistance, type Coords } from '../lib/geo';
 import { speak } from '../lib/speech';
 import { useAttend } from '../lib/useAttend';
 import { useRegistrations } from '../state/RegistrationsContext';
-import { useSettings } from '../state/SettingsContext';
 import { colors, radius } from '../theme/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
@@ -41,13 +41,14 @@ export function eventSpeech(item: EventItem, center: Coords, going: boolean): st
     .join(' ');
 }
 
-function Meta({ label, value }: { label: string; value: string }) {
+/** Riga compatta con icona: «Quando» e «Dove» in poco spazio */
+function InfoRow({ icon, text, a11y }: { icon: ReactNode; text: string; a11y: string }) {
   return (
-    <View style={styles.metaCell} accessible accessibilityLabel={`${label}: ${value}`}>
-      <AppText variant="label" weight="bold" color={colors.green2} style={styles.metaLabel}>
-        {label.toUpperCase()}
+    <View style={styles.infoRow} accessible accessibilityLabel={a11y}>
+      <View style={styles.infoIcon}>{icon}</View>
+      <AppText variant="body" weight="bold" style={styles.flex}>
+        {text}
       </AppText>
-      <AppText variant="body">{value}</AppText>
     </View>
   );
 }
@@ -55,7 +56,7 @@ function Meta({ label, value }: { label: string; value: string }) {
 export function EventCard({ item, center }: Props) {
   const { choiceFor } = useRegistrations();
   const { attend, decline } = useAttend();
-  const { textScale } = useSettings();
+  const [expanded, setExpanded] = useState(false);
   const choice = choiceFor(item.id);
   const going = choice === 'yes';
   // Le persone simulate, più l'utente se ha scelto «Ci sono»
@@ -76,12 +77,20 @@ export function EventCard({ item, center }: Props) {
   const onNo = () => decline(item, going);
 
   return (
-    <Card>
+    <Card style={styles.card}>
       <View style={styles.rule} />
       <View style={styles.masthead}>
         <AppText variant="label" weight="bold" color={colors.green2} style={styles.mastLeft}>
-          {item.kind === 'pubblici' ? 'SALUTE PUBBLICA · INIZIATIVE GRATUITE' : 'VICINI · GIORNALE DEL QUARTIERE'}
+          {item.kind === 'pubblici' ? 'SALUTE PUBBLICA' : 'GIORNALE DEL QUARTIERE'}
         </AppText>
+        {item.featured ? (
+          <View style={styles.featured}>
+            <Star size={14} color={colors.white} fill={colors.white} />
+            <AppText variant="label" weight="bold" color={colors.white} style={styles.spaced}>
+              IN EVIDENZA
+            </AppText>
+          </View>
+        ) : null}
         <View style={styles.exampleTag}>
           <AppText variant="label" weight="bold" color={colors.coralText}>
             ESEMPIO
@@ -89,77 +98,77 @@ export function EventCard({ item, center }: Props) {
         </View>
       </View>
 
-      {item.featured ? (
-        <View style={styles.featured}>
-          <Star size={18} color={colors.white} fill={colors.white} />
-          <AppText variant="label" weight="bold" color={colors.white} style={styles.metaLabel}>
-            IN EVIDENZA
-          </AppText>
-        </View>
-      ) : null}
-
-      <AppText variant="title" accessibilityRole="header">
+      <AppText variant="subtitle" accessibilityRole="header" style={styles.title}>
         {item.title}
       </AppText>
 
       <EventCover item={item} />
 
-      <View style={styles.metaGrid}>
-        <Meta label="Quando" value={eventDay(item)} />
-        <Meta label="Orario" value={item.time} />
-        <Meta label="Dove" value={item.zone} />
-        <Meta label="Distanza" value={formatDistance(km)} />
+      <View style={styles.infoBox}>
+        <InfoRow
+          icon={<CalendarDays size={22} color={colors.green} />}
+          text={`${eventDay(item)} · ${item.time}`}
+          a11y={`Quando: ${eventDay(item)}, ${item.time}`}
+        />
+        <InfoRow
+          icon={<MapPin size={22} color={colors.green} />}
+          text={`${item.zone} · ${formatDistance(km)}`}
+          a11y={`Dove: ${item.zone}, a ${formatDistance(km)}`}
+        />
       </View>
 
-      <AppText variant="body" color={colors.muted}>
-        {item.description}
-      </AppText>
+      {/* Descrizione in breve; «Leggi tutto» la apre per intero */}
+      <Pressable
+        onPress={() => setExpanded((e) => !e)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded }}
+        accessibilityHint={expanded ? 'Mostra meno testo' : 'Mostra tutta la descrizione'}
+        style={styles.desc}
+      >
+        <AppText variant="body" color={colors.muted} numberOfLines={expanded ? undefined : 2}>
+          {item.description}
+        </AppText>
+        <AppText variant="small" weight="bold" color={colors.green2}>
+          {expanded ? 'Mostra meno ▲' : 'Leggi tutto ▼'}
+        </AppText>
+      </Pressable>
 
-      <Button
-        label="Ascolta l’annuncio"
-        icon={<Volume2 size={22} color={colors.green} />}
-        onPress={() => speak(eventSpeech(item, center, going))}
-      />
-
-      {/* Pagina ufficiale sul tema: l'evento è di esempio, il sito è vero */}
-      {item.info ? (
-        <View style={styles.info}>
+      <View style={styles.tools}>
+        <Button
+          label="Ascolta"
+          icon={<Volume2 size={22} color={colors.green} />}
+          onPress={() => speak(eventSpeech(item, center, going))}
+          accessibilityLabel="Ascolta l’annuncio"
+          style={styles.flex}
+        />
+        {item.info ? (
           <Button
-            label="Scopri di più sul sito ufficiale"
+            label="Sito ufficiale"
             icon={<ExternalLink size={22} color={colors.green} />}
             onPress={() => void Linking.openURL(item.info!.url).catch(() => {})}
+            accessibilityLabel="Scopri di più sul sito ufficiale"
             accessibilityHint={`Apre nel browser il sito: ${item.info.source}`}
+            style={styles.flex}
           />
-          <AppText variant="small" color={colors.muted}>
-            Fonte: {item.info.source}. Informazioni sul tema, non su questo evento di esempio.
-          </AppText>
-        </View>
+        ) : null}
+      </View>
+      {item.info ? (
+        <AppText variant="label" color={colors.muted}>
+          Fonte: {item.info.source} (informazioni sul tema, non su questo evento di esempio)
+        </AppText>
       ) : null}
 
-      {/* Quante persone partecipano: ben visibile, con numero grande */}
+      {/* Quante persone partecipano: una riga, con numero grande */}
       <View style={styles.attend} accessible accessibilityLabel={attendanceA11y} accessibilityLiveRegion="polite">
         <View style={styles.attendIcon}>
-          <Users size={30} color={colors.white} strokeWidth={2.2} />
+          <Users size={18} color={colors.white} strokeWidth={2.2} />
         </View>
-        <View style={styles.attendText}>
-          <View style={styles.attendRow}>
-            <AppText
-              variant="display"
-              style={{ fontSize: 40 * textScale, lineHeight: 46 * textScale }}
-            >
-              {total}
-            </AppText>
-            <AppText variant="body" weight="bold" style={styles.attendLabel}>
-              {attendanceLabel}
-            </AppText>
-          </View>
-          {going ? (
-            <AppText variant="body" weight="bold" color={colors.coralText}>
-              Ci sei anche tu!
-            </AppText>
-          ) : null}
-          <AppText variant="label" color={colors.muted}>
-            Numeri di esempio
+        <View style={styles.flex}>
+          <AppText variant="body" weight="bold">
+            <AppText variant="subtitle">{total}</AppText> {attendanceLabel}
+          </AppText>
+          <AppText variant="label" color={going ? colors.coralText : colors.muted} weight={going ? 'bold' : undefined}>
+            {going ? 'Ci sei anche tu! · Numeri di esempio' : 'Numeri di esempio'}
           </AppText>
         </View>
       </View>
@@ -172,8 +181,7 @@ export function EventCard({ item, center }: Props) {
           selected={going}
           onPress={onYes}
           accessibilityHint={going ? 'Apre le tue iscrizioni' : 'Aggiunge l’attività alle tue iscrizioni'}
-          style={styles.choice}
-          size="large"
+          style={styles.flex}
         />
         <Button
           label="Non ci sono"
@@ -181,8 +189,7 @@ export function EventCard({ item, center }: Props) {
           toggle
           selected={choice === 'no'}
           onPress={onNo}
-          style={styles.choice}
-          size="large"
+          style={styles.flex}
         />
       </View>
 
@@ -198,65 +205,59 @@ export function EventCard({ item, center }: Props) {
 }
 
 const styles = StyleSheet.create({
+  card: { gap: 8, padding: 14 },
+  flex: { flex: 1 },
   rule: { height: 4, backgroundColor: colors.green, borderRadius: 2 },
   masthead: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
-    paddingBottom: 8,
+    gap: 6,
+    paddingBottom: 6,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
   mastLeft: { flex: 1, letterSpacing: 0.5 },
+  spaced: { letterSpacing: 0.5 },
+  featured: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.coralText,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
   exampleTag: {
     borderWidth: 1.5,
     borderColor: colors.coralText,
     borderRadius: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
+    paddingHorizontal: 6,
+    paddingVertical: 1,
   },
-  featured: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 6,
-    backgroundColor: colors.coralText,
-    borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-  },
-  info: { gap: 6 },
-  metaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  metaCell: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    backgroundColor: colors.cream,
-    borderRadius: radius.sm,
-    padding: 10,
-  },
-  metaLabel: { letterSpacing: 0.5 },
+  title: { marginTop: 2 },
+  infoBox: { backgroundColor: colors.cream, borderRadius: radius.sm, paddingVertical: 8, paddingHorizontal: 10, gap: 6 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  infoIcon: { width: 26, alignItems: 'center' },
+  desc: { gap: 2, minHeight: 48 },
+  tools: { flexDirection: 'row', gap: 10 },
   attend: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 12,
     backgroundColor: colors.soft,
     borderRadius: radius.md,
-    padding: 14,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
     borderLeftWidth: 5,
     borderLeftColor: colors.coral,
   },
   attendIcon: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
     backgroundColor: colors.green,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  attendText: { flex: 1 },
-  attendRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 },
-  attendLabel: { flexShrink: 1 },
   choices: { flexDirection: 'row', gap: 10 },
-  choice: { flex: 1 },
 });

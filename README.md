@@ -97,7 +97,8 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 - Vibrazione al tocco e animazioni disattivabili.
 - Contrasto dei colori conforme almeno a WCAG AA.
 - Tutti i bottoni hanno un'area di tocco di almeno 56 pt.
-- Un contenuto alla volta, con pulsanti «Precedente» e «Successiva» al posto dello scorrimento laterale.
+- Un contenuto alla volta, con pulsanti «Precedente» e «Successiva» al posto dello scorrimento laterale: la pagina si volta come quella di un giornale e si riparte dall'inizio dell'articolo.
+- Annunci compatti: data e luogo in due righe, descrizione breve con «Leggi tutto».
 - Etichette per i lettori dello schermo dei telefoni, e lettura ad alta voce con la sintesi vocale del telefono.
 - Le animazioni di festa nella sezione «Consigli» si disattivano se sul telefono è attivo «Riduci movimento» (o con l'interruttore in «Tu»).
 - Interruttori grandi con lo stato scritto («Attivo» / «Spento»), non affidato solo al colore.
