@@ -1,0 +1,48 @@
+# CLAUDE.md — InSalute (Long Life Hack)
+
+Prototipo nato da un export Canva (`Testo.txt`, HTML single-file) da trasformare in un'app completa, stabile e pronta per la demo, per un hackathon in ambito sanitario e sociale.
+
+## REGOLE INDEROGABILI DELL'HACKATHON (ZERO TOLLERANZA)
+
+Valgono per **ogni** riga di codice, testo dell'interfaccia, dato di esempio, commento, README e commit.
+
+1. **Non commerciali.** Nessun modello di business, pubblicità, vendita, intermediazione, abbonamento o raccolta dati a fini di marketing.
+2. **Senza marchi.** Nessuna promozione di aziende, prodotti o brand (inclusi promotori e partner dell'evento). Nessun nome commerciale di farmaci o prodotti sanitari: solo nomi generici o fittizi di esempio.
+3. **Open source (non commerciale).** Il codice viene pubblicato su GitHub con una licenza che esclude l'uso commerciale (es. *PolyForm Noncommercial 1.0.0* o *CC BY-NC-SA 4.0*). Repository pulito con `README.md` e `LICENSE` adeguato.
+4. **Non diagnostiche.** La soluzione informa, orienta, ricorda e collega. **NON** fa diagnosi, **NON** stima il rischio clinico individuale, **NON** interpreta sintomi o parametri clinici.
+5. **Accanto al medico e al farmacista, mai al loro posto.** Per qualsiasi dubbio clinico o sanitario l'interfaccia rimanda esplicitamente al medico di medicina generale, al farmacista o ai servizi del SSN. In emergenza rimanda chiaramente al **112**.
+6. **Nessun intervento sui farmaci.** L'app **NON** suggerisce, confronta, dosa, modifica, sospende né verifica interazioni tra farmaci, integratori o vaccini. Può solo offrire promemoria neutri o diari riepilogativi basati su ciò che l'utente inserisce.
+7. **Nessuna scorciatoia.** Nessuna funzione per aggirare valutazioni di sicurezza/efficacia, ottenere farmaci non autorizzati o senza ricetta, acquistare farmaci o confrontarne i prezzi.
+8. **Fonti ufficiali, dati aperti o sintetici.** Zero dati sanitari reali di pazienti. Solo dati sintetici/simulati realistici e fonti ufficiali (ISTAT, ISS, Rapporto Osservasalute, OECD, Ministero della Salute). Eventuali verifiche di notizie, pagine web o chat usano **contenuti interamente simulati**, senza mai citare o accusare siti reali.
+
+### Checklist rapida prima di ogni modifica
+- [ ] Il testo potrebbe sembrare un consiglio clinico personale o un giudizio sulla salute? → riformula in modo neutro e rimanda a medico/farmacista/SSN.
+- [ ] Compare un nome di azienda, prodotto, farmaco, sponsor o servizio commerciale? → rimuovi o sostituisci con un nome generico/fittizio.
+- [ ] Un dato sembra reale (persona, evento, appuntamento ufficiale)? → marcalo come esempio/simulato.
+- [ ] Si raccolgono dati personali? → solo in locale sul dispositivo, nessun invio a terzi, nessun tracciamento.
+
+## STANDARD DI QUALITÀ E ACCESSIBILITÀ
+- **Accessibilità estrema:** utilizzabile da persone anziane con poca dimestichezza digitale. Testi grandi e leggibili, alto contrasto (WCAG AA minimo), target touch ≥ 48px, navigazione semplice, nessun passaggio complesso, linguaggio chiaro e non giudicante, supporto alla lettura vocale; eventuale supporto per caregiver/familiari.
+- **Demo-ready:** stabile, nessun errore a runtime, dati sintetici precaricati, avviabile senza configurazioni complesse.
+
+## REGOLA D'ORO
+**Non fare assunzioni arbitrarie.** In caso di dubbio (interpretazione delle schermate, stack, comportamento di una feature, confine con le regole) fermarsi e chiedere all'utente proponendo 2–3 opzioni.
+
+## FLUSSO DI LAVORO
+Sviluppo per Milestone approvate dall'utente, una alla volta, con stop per il test al termine di ciascuna.
+
+## CONVENZIONI DEL PROGETTO
+- Lingua dell'interfaccia e della documentazione: **italiano**.
+- Nome dell'app: **InSalute** (confermato). Logo: segnaposto con cuore, generato da `scripts/genera-icone.mjs`.
+- Stack: **Expo SDK 58 + React Native + TypeScript**, Expo Router (`src/app/`), salvataggio solo locale (AsyncStorage). Anteprima su telefono con Expo Go. Leggere `AGENTS.md` prima di usare API Expo.
+- Dati demo: zone reali e note di **Roma** (coordinate verificate su OSM), eventi/orari/partecipanti inventati, date relative a oggi. La città reale dell'utente arriva dal GPS e viene riconosciuta **offline** con i confini ISTAT (`src/data/comuni.json`, generato da `scripts/genera-comuni.mjs`). Mai usare servizi esterni di geocoding con la posizione dell'utente.
+- Mappe: tessere OpenStreetMap (componente `MeetingMap`), niente librerie di mappe commerciali.
+- Utenti principali: **over 65**. Testo base 18 pt, target touch ≥ 56 pt, colori testo con contrasto ≥ 4,5:1 (il corallo `#ee795d` solo per grafica; per testo usare `#b8462a`).
+- Foto: solo con licenza libera e **senza marchi o scritte visibili**.
+- Node.js è installato in `~/.local/node/bin` (non nel PATH di sistema).
+- Palette (dal prototipo Canva): `--green:#173d34`, `--green2:#285a49`, `--cream:#faf8f2`, `--coral:#ee795d`, `--muted:#53645a`, `--line:#dce5da`, `--soft:#eaf1e8`. Font: Manrope (titoli), DM Sans (testo).
+- Sezioni: **Pubblici** (prima pagina, iniziative per la salute) · Vicini (soprattutto movimento) · Consigli (buone abitudini con traguardi) · Iscrizioni · Tu.
+- Eventi di esempio in `src/data/events.ts`, filtrati per zona, distanza e fascia d'età. Iniziative sui vaccini **solo informative** sulle campagne pubbliche, sempre con rimando a medico/farmacista; controlli gratuiti: il valore si porta al medico, nessuna interpretazione.
+- Consigli: abitudini generali (fonti OMS/Ministero della Salute) in `src/data/habits.ts`; diario solo locale, storico iniziale di esempio dichiarato come tale.
+- Ogni evento/attività mostrato è etichettato come **attività di esempio**; le scelte «Ci sono» non sono prenotazioni.
+- Sorgente originale Canva: `Testo.txt` (da non modificare; serve come riferimento).

@@ -1,0 +1,204 @@
+// Scheda «giornale del quartiere»: una attività alla volta, con dati chiari e due grandi scelte.
+import { router } from 'expo-router';
+import { Users } from 'lucide-react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { eventDay, type EventItem } from '../data/events';
+import { distanceKm, formatDistance, type Coords } from '../lib/geo';
+import { useRegistrations } from '../state/RegistrationsContext';
+import { useSettings } from '../state/SettingsContext';
+import { useToast } from '../state/ToastContext';
+import { colors, radius } from '../theme/theme';
+import { AppText } from './AppText';
+import { Button } from './Button';
+import { Card } from './Card';
+import { EventCover } from './EventCover';
+
+type Props = { item: EventItem; center: Coords };
+
+function Meta({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={styles.metaCell} accessible accessibilityLabel={`${label}: ${value}`}>
+      <AppText variant="label" weight="bold" color={colors.green2} style={styles.metaLabel}>
+        {label.toUpperCase()}
+      </AppText>
+      <AppText variant="body">{value}</AppText>
+    </View>
+  );
+}
+
+export function EventCard({ item, center }: Props) {
+  const { choiceFor, setChoice } = useRegistrations();
+  const toast = useToast();
+  const { textScale } = useSettings();
+  const choice = choiceFor(item.id);
+  const going = choice === 'yes';
+  // Le persone simulate, più l'utente se ha scelto «Ci sono»
+  const total = item.baseAttendance + (going ? 1 : 0);
+  const km = distanceKm(center, item);
+
+  const attendanceLabel = `${total === 1 ? 'persona ha' : 'persone hanno'} detto «Ci sono»`;
+  const attendanceA11y = `${total} ${attendanceLabel}${going ? ', compresa la tua scelta' : ''}. Numeri di esempio.`;
+
+  const onYes = () => {
+    if (going) {
+      router.navigate('/iscrizioni');
+      return;
+    }
+    setChoice(item.id, 'yes');
+    toast.show('Fatto! L’attività è nelle tue Iscrizioni.');
+  };
+
+  const onNo = () => {
+    if (going) {
+      setChoice(item.id, 'no');
+      toast.show('Va bene, l’attività è stata tolta dalle tue Iscrizioni.');
+      return;
+    }
+    setChoice(item.id, 'no');
+  };
+
+  return (
+    <Card>
+      <View style={styles.rule} />
+      <View style={styles.masthead}>
+        <AppText variant="label" weight="bold" color={colors.green2} style={styles.mastLeft}>
+          {item.kind === 'pubblici' ? 'SALUTE PUBBLICA · INIZIATIVE GRATUITE' : 'VICINI · GIORNALE DEL QUARTIERE'}
+        </AppText>
+        <View style={styles.exampleTag}>
+          <AppText variant="label" weight="bold" color={colors.coralText}>
+            ESEMPIO
+          </AppText>
+        </View>
+      </View>
+
+      <AppText variant="title" accessibilityRole="header">
+        {item.title}
+      </AppText>
+
+      <EventCover item={item} />
+
+      <View style={styles.metaGrid}>
+        <Meta label="Quando" value={eventDay(item)} />
+        <Meta label="Orario" value={item.time} />
+        <Meta label="Dove" value={item.zone} />
+        <Meta label="Distanza" value={formatDistance(km)} />
+      </View>
+
+      <AppText variant="body" color={colors.muted}>
+        {item.description}
+      </AppText>
+
+      {/* Quante persone partecipano: ben visibile, con numero grande */}
+      <View style={styles.attend} accessible accessibilityLabel={attendanceA11y} accessibilityLiveRegion="polite">
+        <View style={styles.attendIcon}>
+          <Users size={30} color={colors.white} strokeWidth={2.2} />
+        </View>
+        <View style={styles.attendText}>
+          <View style={styles.attendRow}>
+            <AppText
+              variant="display"
+              style={{ fontSize: 40 * textScale, lineHeight: 46 * textScale }}
+            >
+              {total}
+            </AppText>
+            <AppText variant="body" weight="bold" style={styles.attendLabel}>
+              {attendanceLabel}
+            </AppText>
+          </View>
+          {going ? (
+            <AppText variant="body" weight="bold" color={colors.coralText}>
+              Ci sei anche tu!
+            </AppText>
+          ) : null}
+          <AppText variant="label" color={colors.muted}>
+            Numeri di esempio
+          </AppText>
+        </View>
+      </View>
+
+      <View style={styles.choices} accessibilityRole="radiogroup" accessibilityLabel="Parteciperai?">
+        <Button
+          label="Ci sono"
+          variant="choice"
+          toggle
+          selected={going}
+          onPress={onYes}
+          accessibilityHint={going ? 'Apre le tue iscrizioni' : 'Aggiunge l’attività alle tue iscrizioni'}
+          style={styles.choice}
+          size="large"
+        />
+        <Button
+          label="Non ci sono"
+          variant="choice"
+          toggle
+          selected={choice === 'no'}
+          onPress={onNo}
+          style={styles.choice}
+          size="large"
+        />
+      </View>
+
+      {choice ? (
+        <AppText variant="small" weight="bold" color={colors.green2} accessibilityLiveRegion="polite">
+          {going
+            ? 'È nelle tue Iscrizioni. Tocca «Ci sono» per vedere il punto di ritrovo.'
+            : 'Hai scelto «Non ci sono». Puoi cambiare idea quando vuoi.'}
+        </AppText>
+      ) : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  rule: { height: 4, backgroundColor: colors.green, borderRadius: 2 },
+  masthead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
+  mastLeft: { flex: 1, letterSpacing: 0.5 },
+  exampleTag: {
+    borderWidth: 1.5,
+    borderColor: colors.coralText,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  metaGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  metaCell: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    backgroundColor: colors.cream,
+    borderRadius: radius.sm,
+    padding: 10,
+  },
+  metaLabel: { letterSpacing: 0.5 },
+  attend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: colors.soft,
+    borderRadius: radius.md,
+    padding: 14,
+    borderLeftWidth: 5,
+    borderLeftColor: colors.coral,
+  },
+  attendIcon: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  attendText: { flex: 1 },
+  attendRow: { flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: 8 },
+  attendLabel: { flexShrink: 1 },
+  choices: { flexDirection: 'row', gap: 10 },
+  choice: { flex: 1 },
+});

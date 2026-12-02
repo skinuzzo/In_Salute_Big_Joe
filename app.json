@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "InSalute",
+    "slug": "insalute",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "it.insalute.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#173d34",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "it.insalute.app",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "InSalute",
+      "themeColor": "#173d34",
+      "backgroundColor": "#faf8f2"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "backgroundColor": "#faf8f2"
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "InSalute usa la tua posizione solo sul telefono, per mostrarti le attività vicine. Non viene inviata a nessuno."
+        }
+      ]
+    ],
+    "scheme": "insalute",
+    "description": "App non commerciale per scoprire attività di comunità vicine e piccole buone abitudini. Non sostituisce medico o farmacista.",
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
