@@ -1,13 +1,14 @@
 // Schermata di benvenuto (solo al primo avvio): spiega l'app in tre righe e chiede,
 // con parole semplici, se usare la posizione del telefono.
 import { router } from 'expo-router';
-import { HeartHandshake, MapPin, ShieldCheck, type LucideIcon } from 'lucide-react-native';
+import { HeartHandshake, MapPin, ShieldCheck, Volume2, type LucideIcon } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '../components/AppText';
 import { Button } from '../components/Button';
 import { LogoMark } from '../components/LogoMark';
+import { speak, stopSpeaking } from '../lib/speech';
 import { useLocate } from '../lib/useLocate';
 import { useSettings } from '../state/SettingsContext';
 import { colors, radius, textLevels } from '../theme/theme';
@@ -24,7 +25,13 @@ export default function BenvenutoScreen() {
   const { busy, message, needsSettings, locateMe, exploreDemo, openSettings } = useLocate();
   const level = settings.textLevel;
 
+  const readPage = () =>
+    speak(
+      `Ti diamo il benvenuto in InSalute. ${POINTS.map((p) => p.text).join(' ')} Dove ti trovi? Puoi usare la posizione del telefono, oppure esplorare gli esempi di Roma. InSalute non sostituisce il medico o il farmacista. In caso di emergenza chiama il 112.`,
+    );
+
   const finish = () => {
+    stopSpeaking();
     update({ onboarded: true });
     router.replace('/');
   };
@@ -78,6 +85,13 @@ export default function BenvenutoScreen() {
           </View>
         ))}
       </View>
+
+      <Button
+        label="Ascolta questa pagina"
+        icon={<Volume2 size={24} color={colors.green} />}
+        onPress={readPage}
+        accessibilityHint="Legge ad alta voce il contenuto di questa pagina"
+      />
 
       <View style={styles.box}>
         <AppText variant="subtitle">Dove ti trovi?</AppText>

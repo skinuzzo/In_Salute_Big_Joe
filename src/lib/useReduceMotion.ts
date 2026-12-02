@@ -1,15 +1,18 @@
-// Rispetta l'impostazione di sistema «Riduci movimento»: niente animazioni per chi le ha disattivate.
+// Niente animazioni se sono disattivate nel telefono («Riduci movimento») o nella sezione «Tu».
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo } from 'react-native';
 
+import { useSettings } from '../state/SettingsContext';
+
 export function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
+  const { settings } = useSettings();
+  const [system, setSystem] = useState(false);
   useEffect(() => {
     AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduce)
+      .then(setSystem)
       .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setSystem);
     return () => sub.remove();
   }, []);
-  return reduce;
+  return system || settings.reduceMotion;
 }

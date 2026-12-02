@@ -1,4 +1,4 @@
-// Tessere della mappa su telefono (iOS/Android).
+// Tessere della mappa sul telefono.
 // I server volontari di OpenStreetMap bloccano le app che non si identificano
 // (il componente Image del telefono non sempre invia l'intestazione giusta):
 // per questo scarichiamo noi le tessere, con un User-Agent corretto, e le teniamo

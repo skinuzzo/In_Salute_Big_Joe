@@ -6,8 +6,8 @@ import { Screen } from '../../components/Screen';
 
 export default function ViciniScreen() {
   return (
-    <Screen eyebrow="Il giornale del quartiere" title="Muoversi è più bello" highlight="vicino a te.">
-      <EventFeed kind="vicini" what="Attività" />
+    <Screen eyebrow="Il giornale del quartiere" title="Muoversi è più bello" highlight="vicino a te." readAloud={false}>
+      <EventFeed kind="vicini" what="Attività" heading="Attività vicino a te" />
       <Notice>
         Attività di esempio create per la dimostrazione: luoghi reali di Roma, eventi e partecipanti inventati. Se non
         sai quale attività fisica è adatta a te, chiedi al tuo medico di famiglia.

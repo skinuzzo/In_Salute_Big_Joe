@@ -12,6 +12,16 @@ export async function loadJSON<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
+/** Cancella tutti i dati di InSalute salvati sul telefono (per «Reimposta la demo») */
+export async function removeAllData(): Promise<void> {
+  try {
+    const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith(PREFIX));
+    if (keys.length) await AsyncStorage.multiRemove(keys);
+  } catch {
+    // Se non riesce, le impostazioni vengono comunque riportate a quelle iniziali
+  }
+}
+
 export async function saveJSON(key: string, value: unknown): Promise<boolean> {
   try {
     await AsyncStorage.setItem(PREFIX + key, JSON.stringify(value));

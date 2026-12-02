@@ -2,6 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { ROME_DEMO_CENTER, type Coords } from '../lib/geo';
+import { setHapticsEnabled } from '../lib/haptics';
+import { setSpeechRate } from '../lib/speech';
 import { loadJSON, saveJSON } from '../lib/storage';
 import { DEFAULT_TEXT_LEVEL, textLevels } from '../theme/theme';
 
@@ -9,6 +11,22 @@ export const AGE_GROUPS = ['18–30', '31–50', '51–65', 'Over 65'] as const;
 export type AgeGroup = (typeof AGE_GROUPS)[number];
 
 export const RADIUS_OPTIONS = [2, 5, 10, 20, 30] as const;
+
+/** Velocità della voce per la lettura ad alta voce */
+export const SPEECH_RATES = [
+  { id: 'lenta', label: 'Lenta', rate: 0.7 },
+  { id: 'normale', label: 'Normale', rate: 0.9 },
+  { id: 'veloce', label: 'Veloce', rate: 1.1 },
+] as const;
+export type SpeechRateId = (typeof SPEECH_RATES)[number]['id'];
+
+/** Numeri utili per «Serve aiuto?»: scritti dall'utente, restano solo sul telefono */
+export type Contacts = {
+  medico: string;
+  farmacia: string;
+  fiduciaNome: string;
+  fiduciaTel: string;
+};
 
 export type PlaceSetting = {
   mode: 'demo' | 'device';
@@ -23,6 +41,14 @@ export type Settings = {
   ageGroup: AgeGroup | null;
   radiusKm: number;
   place: PlaceSetting;
+  // Accessibilità (sezione «Tu»)
+  boldText: boolean;
+  highContrast: boolean;
+  autoRead: boolean;
+  speechRate: SpeechRateId;
+  haptics: boolean;
+  reduceMotion: boolean;
+  contacts: Contacts;
 };
 
 export const DEMO_PLACE: PlaceSetting = { mode: 'demo', center: ROME_DEMO_CENTER, label: 'Roma' };
@@ -33,7 +59,18 @@ export const DEFAULT_SETTINGS: Settings = {
   ageGroup: null,
   radiusKm: 10,
   place: DEMO_PLACE,
+  boldText: false,
+  highContrast: false,
+  autoRead: false,
+  speechRate: 'normale',
+  haptics: true,
+  reduceMotion: false,
+  contacts: { medico: '', farmacia: '', fiduciaNome: '', fiduciaTel: '' },
 };
+
+const phone = (v: unknown) => (typeof v === 'string' ? v.replace(/[^\d+ ]/g, '').slice(0, 20) : '');
+const name = (v: unknown) => (typeof v === 'string' ? v.replace(/[\n\r]/g, '').slice(0, 40) : '');
+const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
 
 const STORAGE_KEY = 'impostazioni:v1';
 
@@ -57,7 +94,27 @@ function sanitize(raw: Partial<Settings> | null): Settings {
     Number.isFinite(p.center?.lng)
       ? p
       : DEFAULT_SETTINGS.place;
-  return { onboarded: s.onboarded === true, textLevel, ageGroup, radiusKm, place };
+  const c = (s.contacts ?? {}) as Partial<Contacts>;
+  const d = DEFAULT_SETTINGS;
+  return {
+    onboarded: s.onboarded === true,
+    textLevel,
+    ageGroup,
+    radiusKm,
+    place,
+    boldText: bool(s.boldText, d.boldText),
+    highContrast: bool(s.highContrast, d.highContrast),
+    autoRead: bool(s.autoRead, d.autoRead),
+    speechRate: SPEECH_RATES.some((r) => r.id === s.speechRate) ? s.speechRate : d.speechRate,
+    haptics: bool(s.haptics, d.haptics),
+    reduceMotion: bool(s.reduceMotion, d.reduceMotion),
+    contacts: {
+      medico: phone(c.medico),
+      farmacia: phone(c.farmacia),
+      fiduciaNome: name(c.fiduciaNome),
+      fiduciaTel: phone(c.fiduciaTel),
+    },
+  };
 }
 
 type SettingsContextValue = {
@@ -92,6 +149,12 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
       return next;
     });
   }, []);
+
+  // Voce e vibrazione leggono queste impostazioni anche fuori dai componenti
+  useEffect(() => {
+    setSpeechRate(SPEECH_RATES.find((r) => r.id === settings.speechRate)?.rate ?? 0.9);
+    setHapticsEnabled(settings.haptics);
+  }, [settings.speechRate, settings.haptics]);
 
   const value = useMemo(
     () => ({ settings, ready, update, textScale: textLevels[settings.textLevel].scale }),

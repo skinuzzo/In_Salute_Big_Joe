@@ -2,6 +2,7 @@
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { useAutoRead } from '../lib/useAutoRead';
 import { colors, space } from '../theme/theme';
 import { AppText } from './AppText';
 
@@ -10,10 +11,13 @@ type Props = {
   title: string;
   highlight: string;
   intro?: string;
+  /** Testo per la lettura automatica; false se lo legge un componente interno */
+  readAloud?: string | false;
   children: ReactNode;
 };
 
-export function Screen({ eyebrow, title, highlight, intro, children }: Props) {
+export function Screen({ eyebrow, title, highlight, intro, readAloud, children }: Props) {
+  useAutoRead(readAloud === false ? null : (readAloud ?? `${title} ${highlight} ${intro ?? ''}`));
   return (
     <ScrollView
       style={styles.scroll}

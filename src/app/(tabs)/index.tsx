@@ -20,6 +20,7 @@ export default function PubbliciScreen() {
       title="Prendersi cura di sé,"
       highlight="insieme."
       intro="Controlli gratuiti, campagne di vaccinazione e attività per stare in movimento."
+      readAloud={false}
     >
       {!age ? (
         <Card>
@@ -34,7 +35,7 @@ export default function PubbliciScreen() {
         </AppText>
       )}
 
-      <EventFeed kind="pubblici" what="Iniziativa" />
+      <EventFeed kind="pubblici" what="Iniziativa" heading="Iniziative pubbliche per la salute" />
 
       <Notice>
         Iniziative illustrative, non appuntamenti ufficiali. Controlla sempre date e sedi sui canali della tua ASL o

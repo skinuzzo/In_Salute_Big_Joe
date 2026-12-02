@@ -1,9 +1,10 @@
 // Bottone grande e accessibile: area di tocco ≥ 56 px, stato annunciato ai lettori di schermo.
-import * as Haptics from 'expo-haptics';
 import type { ReactNode } from 'react';
-import { Platform, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius, touchMin } from '../theme/theme';
+import { tapFeedback } from '../lib/haptics';
+import { useSettings } from '../state/SettingsContext';
+import { colors, highContrast, radius, touchMin } from '../theme/theme';
 import { AppText } from './AppText';
 
 type Variant = 'primary' | 'secondary' | 'choice';
@@ -38,11 +39,12 @@ export function Button({
   toggle = false,
   expanded,
 }: Props) {
+  const { settings } = useSettings();
   const filled = variant === 'primary' || (variant === 'choice' && selected);
   const textColor = filled ? colors.white : colors.green;
 
   const handlePress = () => {
-    if (Platform.OS !== 'web') void Haptics.selectionAsync().catch(() => {});
+    tapFeedback();
     onPress();
   };
 
@@ -63,6 +65,7 @@ export function Button({
         size === 'large' && styles.large,
         filled ? styles.filled : styles.soft,
         variant === 'choice' && selected && styles.selectedBorder,
+        settings.highContrast && !filled && styles.strong,
         pressed && !disabled && styles.pressed,
         disabled && styles.disabled,
         style,
@@ -94,6 +97,7 @@ const styles = StyleSheet.create({
   filled: { backgroundColor: colors.green },
   soft: { backgroundColor: colors.soft, borderColor: '#cfdccb' },
   selectedBorder: { borderColor: colors.green },
+  strong: { borderColor: highContrast.border, backgroundColor: colors.white },
   pressed: { opacity: 0.8, transform: [{ scale: 0.98 }] },
   disabled: { opacity: 0.45 },
 });

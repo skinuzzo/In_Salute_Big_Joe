@@ -68,6 +68,13 @@ export default function IscrizioniScreen() {
       title="Le mie"
       highlight="iscrizioni."
       intro="Le scelte restano sul tuo telefono: non sono prenotazioni confermate dagli organizzatori."
+      readAloud={
+        ready
+          ? items.length
+            ? `Le mie iscrizioni. Hai scelto ${items.length} attività: ${items.map((i) => i.title).join('; ')}.`
+            : 'Le mie iscrizioni. Non hai ancora scelto un’attività.'
+          : false
+      }
     >
       {!ready ? (
         <AppText variant="body">Caricamento…</AppText>

@@ -38,6 +38,7 @@ function AppStack() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.cream } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="benvenuto" options={{ animation: 'fade' }} />
+        <Stack.Screen name="aiuto" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </>
   );

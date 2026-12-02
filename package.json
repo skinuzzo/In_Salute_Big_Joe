@@ -1,6 +1,7 @@
 {
   "name": "insalute",
   "version": "1.0.0",
+  "description": "App non commerciale per persone over 65: iniziative pubbliche per la salute, attività di quartiere, buone abitudini e aiuto rapido. Dati di esempio sintetici.",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -42,5 +43,5 @@
     "comuni": "node scripts/genera-comuni.mjs"
   },
   "private": true,
-  "license": "SEE LICENSE IN LICENSE"
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

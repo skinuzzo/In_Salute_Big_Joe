@@ -2,7 +2,7 @@
 import { Text, type TextProps, type TextStyle } from 'react-native';
 
 import { useSettings } from '../state/SettingsContext';
-import { baseSizes, colors, fonts, type TextVariant } from '../theme/theme';
+import { baseSizes, colors, contrastColor, fonts, type TextVariant } from '../theme/theme';
 
 type Weight = 'regular' | 'medium' | 'bold';
 
@@ -15,10 +15,14 @@ type Props = TextProps & {
 
 const headingVariants: TextVariant[] = ['display', 'title', 'subtitle'];
 
-export function AppText({ variant = 'body', weight, color, align, style, ...rest }: Props) {
-  const { textScale } = useSettings();
+export function AppText({ variant = 'body', weight: requested, color, align, style, ...rest }: Props) {
+  const { textScale, settings } = useSettings();
   const size = baseSizes[variant] * textScale;
   const isHeading = headingVariants.includes(variant);
+  // «Testo in grassetto» (sezione «Tu»): rende più spessi tutti i testi normali
+  const weight = settings.boldText && !isHeading ? 'bold' : requested;
+  const baseColor = color ?? (variant === 'eyebrow' ? colors.green2 : colors.green);
+  const finalColor = settings.highContrast ? contrastColor(baseColor) : baseColor;
   const fontFamily = isHeading
     ? weight === 'medium'
       ? fonts.headingBold
@@ -33,7 +37,7 @@ export function AppText({ variant = 'body', weight, color, align, style, ...rest
     fontFamily,
     fontSize: size,
     lineHeight: Math.round(size * (isHeading ? 1.22 : 1.45)),
-    color: color ?? (isHeading ? colors.green : colors.green),
+    color: finalColor,
     textAlign: align,
   };
   if (variant === 'eyebrow') {
@@ -41,7 +45,6 @@ export function AppText({ variant = 'body', weight, color, align, style, ...rest
       fontFamily: fonts.bodyBold,
       textTransform: 'uppercase',
       letterSpacing: 1,
-      color: color ?? colors.green2,
     } satisfies TextStyle);
   }
   if (isHeading) base.letterSpacing = -0.4;

@@ -1,10 +1,11 @@
 // Scheda «giornale del quartiere»: una attività alla volta, con dati chiari e due grandi scelte.
 import { router } from 'expo-router';
-import { Users } from 'lucide-react-native';
+import { Users, Volume2 } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
 import { eventDay, type EventItem } from '../data/events';
 import { distanceKm, formatDistance, type Coords } from '../lib/geo';
+import { speak } from '../lib/speech';
 import { useRegistrations } from '../state/RegistrationsContext';
 import { useSettings } from '../state/SettingsContext';
 import { useToast } from '../state/ToastContext';
@@ -15,6 +16,26 @@ import { Card } from './Card';
 import { EventCover } from './EventCover';
 
 type Props = { item: EventItem; center: Coords };
+
+/** «9:00 – 13:00» → «dalle 9:00 alle 13:00», «10:30» → «alle 10:30» */
+function spokenTime(time: string) {
+  if (!/^\d/.test(time)) return time;
+  const [from, to] = time.split('–').map((t) => t.trim());
+  return to ? `dalle ${from} alle ${to}` : `alle ${from}`;
+}
+
+/** Testo dell'annuncio da leggere ad alta voce */
+export function eventSpeech(item: EventItem, center: Coords, going: boolean): string {
+  const people = item.baseAttendance + (going ? 1 : 0);
+  return [
+    `${item.title}.`,
+    `${eventDay(item)}, ${spokenTime(item.time)}.`,
+    `${item.zone}, a ${formatDistance(distanceKm(center, item))}.`,
+    item.description,
+    `${people} persone hanno detto «Ci sono»${going ? ', compresa la tua scelta' : ''}.`,
+    'È un’attività di esempio.',
+  ].join(' ');
+}
 
 function Meta({ label, value }: { label: string; value: string }) {
   return (
@@ -88,6 +109,12 @@ export function EventCard({ item, center }: Props) {
       <AppText variant="body" color={colors.muted}>
         {item.description}
       </AppText>
+
+      <Button
+        label="Ascolta l’annuncio"
+        icon={<Volume2 size={22} color={colors.green} />}
+        onPress={() => speak(eventSpeech(item, center, going))}
+      />
 
       {/* Quante persone partecipano: ben visibile, con numero grande */}
       <View style={styles.attend} accessible accessibilityLabel={attendanceA11y} accessibilityLiveRegion="polite">

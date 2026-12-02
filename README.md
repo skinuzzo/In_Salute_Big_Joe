@@ -11,7 +11,8 @@ InSalute è un'app mobile (Android e iOS) **non commerciale**, pensata soprattut
 - conoscere **iniziative pubbliche per la salute** in stile ASL e Comune: controlli gratuiti, informazioni sulle campagne di vaccinazione, attività fisica;
 - scoprire **attività di quartiere** vicine, soprattutto di movimento (passeggiate, ginnastica dolce, tai chi, nordic walking…);
 - coltivare **piccole buone abitudini** quotidiane, con serie di giorni e traguardi da festeggiare;
-- tenere a portata di mano le attività scelte, con il **punto di ritrovo**.
+- tenere a portata di mano le attività scelte, con il **punto di ritrovo**;
+- trovare subito **aiuto**: il bottone «Aiuto», in ogni pagina, porta al 112, al 116117 e ai numeri del proprio medico, della farmacia e di una persona di fiducia.
 
 Il progetto è nato al **Long Life Hack**, hackathon in ambito sanitario e sociale.
 
@@ -26,7 +27,7 @@ Il progetto è nato al **Long Life Hack**, hackathon in ambito sanitario e socia
 
 Servono un computer con **Node.js 22 o più recente** e un telefono connesso **alla stessa rete Wi-Fi**.
 
-1. Sul telefono installa l'app gratuita **Expo Go** (App Store o Google Play).
+1. Sul telefono installa l'app gratuita **Expo Go** dallo store di applicazioni del telefono.
 2. Sul computer, nella cartella del progetto:
 
    ```bash
@@ -35,8 +36,8 @@ Servono un computer con **Node.js 22 o più recente** e un telefono connesso **a
    ```
 
 3. Inquadra il **codice QR** che compare nel terminale:
-   - **iPhone**: con la fotocamera;
-   - **Android**: dall'app Expo Go, «Scan QR code».
+   - con la fotocamera del telefono, oppure
+   - dall'app Expo Go, con «Scan QR code».
 
 Se il telefono non si collega (ad esempio su reti aziendali o pubbliche), avvia con `npx expo start --tunnel`.
 
@@ -48,29 +49,47 @@ npm run web
 
 Comoda da proiettare durante una presentazione. Alcune funzioni del telefono, come la vibrazione, nel browser non sono disponibili.
 
+## Percorso demo (5 minuti)
+
+1. **Benvenuto** — ingrandisci il testo con «A+», prova «Ascolta questa pagina», poi «Esplora gli esempi di Roma».
+2. **Pubblici** (prima pagina) — iniziative per la salute: controlli gratuiti, campagna antinfluenzale, screening. Scorri con «Successiva →», tocca «Ci sono» e guarda crescere il numero dei partecipanti.
+3. **Vicini** — attività di movimento nel quartiere (tai chi, nordic walking, ginnastica dolce…).
+4. **Iscrizioni** — «Vedi punto di ritrovo» mostra la mappa del luogo.
+5. **Consigli** — tocca «L'ho fatto!» su «Allena la mente»: coriandoli e nuovo traguardo «Tutte provate».
+6. **Aiuto** (in alto in ogni pagina) — 112, 116117, medico, farmacia e persona di fiducia.
+7. **Tu** — contrasto elevato, testo in grassetto, lettura automatica, velocità della voce.
+8. Alla fine: **Tu › Reimposta la demo** riporta tutto come al primo avvio.
+
 ## Principi del progetto
 
 Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 
-| Principio | Cosa significa in InSalute |
-|---|---|
-| Non commerciale | Niente pubblicità, vendite, abbonamenti o profilazione. |
-| Senza marchi | Nessuna azienda, prodotto o farmaco citato. |
-| Non diagnostica | Informa e collega, non valuta la salute di nessuno. |
-| Accanto al medico | Rimanda sempre a medico, farmacista, SSN e, in emergenza, al 112. |
-| Dati sintetici | Gli eventi sono **esempi inventati**, ambientati in zone reali di Roma. |
-| Privacy | Le scelte, le impostazioni e il diario delle buone abitudini restano **solo sul telefono**: nessun server e nessun account. |
-| Vaccini e controlli | Le iniziative sui vaccini sono solo **informative** sulle campagne pubbliche e rimandano sempre al medico o al farmacista; nei controlli gratuiti il valore si porta al medico, l'app non lo interpreta. |
-| Posizione | Il comune viene riconosciuto **sul telefono** con i confini ufficiali ISTAT: la posizione non viene inviata a nessuno ed è arrotondata a circa 100 m. |
+| # | Regola | Come la rispetta InSalute |
+|---|---|---|
+| 1 | Non commerciale | Niente pubblicità, vendite, abbonamenti, intermediazione o profilazione. |
+| 2 | Senza marchi | Nessuna azienda, prodotto, farmaco o marca nell'interfaccia e nei dati. Foto senza loghi né scritte. |
+| 3 | Open source non commerciale | Codice pubblico con licenza [PolyForm Noncommercial 1.0.0](LICENSE). |
+| 4 | Non diagnostica | Informa, ricorda e collega: non valuta sintomi, valori o rischi. Nei controlli gratuiti il valore si porta al medico. |
+| 5 | Accanto al medico e al farmacista | Ogni sezione rimanda a medico di famiglia, farmacista e SSN; il bottone «Aiuto» porta al 112 in ogni pagina. |
+| 6 | Nessun intervento sui farmaci | Nessun consiglio, confronto o dose. Le iniziative sui vaccini sono solo **informative** sulle campagne pubbliche e rimandano al medico o al farmacista. |
+| 7 | Nessuna scorciatoia | Nessun acquisto, prezzo o modo per ottenere farmaci. |
+| 8 | Fonti ufficiali e dati sintetici | Eventi, orari e partecipanti sono **esempi inventati** (segnati «Esempio») in zone reali di Roma; confini dei comuni ISTAT; consigli generali ispirati a OMS e Ministero della Salute. |
+
+**Privacy.** Impostazioni, scelte, diario delle buone abitudini e numeri utili restano **solo sul telefono**: nessun server, nessun account, nessun tracciamento. Il comune viene riconosciuto sul telefono con i confini ufficiali ISTAT, con la posizione arrotondata a circa 100 m. L'unico collegamento esterno sono le tessere della mappa di OpenStreetMap, che mostrano il luogo dell'attività, non la posizione di chi usa l'app.
 
 ## Accessibilità
 
-- Testo di base grande (18 pt), regolabile fino a 1,5 volte nella sezione «Tu».
+- Testo di base grande (18 pt), regolabile fino a 1,5 volte nella sezione «Tu», con anteprima.
+- **Testo in grassetto** e **contrasto elevato** (testi quasi neri, bordi marcati), attivabili in «Tu».
+- **Lettura automatica**: aprendo una sezione o cambiando scheda, l'app legge ad alta voce il contenuto principale, con velocità della voce regolabile. Si mette in pausa da sola se è attivo il lettore dello schermo del telefono. In ogni annuncio e consiglio c'è anche il bottone «Ascolta».
+- Vibrazione al tocco e animazioni disattivabili.
 - Contrasto dei colori conforme almeno a WCAG AA.
 - Tutti i bottoni hanno un'area di tocco di almeno 56 pt.
 - Un contenuto alla volta, con pulsanti «Precedente» e «Successiva» al posto dello scorrimento laterale.
-- Etichette per VoiceOver e TalkBack, e lettura ad alta voce con la sintesi vocale del telefono.
-- Le animazioni di festa nella sezione «Consigli» si disattivano se sul telefono è attivo «Riduci movimento».
+- Etichette per i lettori dello schermo dei telefoni, e lettura ad alta voce con la sintesi vocale del telefono.
+- Le animazioni di festa nella sezione «Consigli» si disattivano se sul telefono è attivo «Riduci movimento» (o con l'interruttore in «Tu»).
+- Interruttori grandi con lo stato scritto («Attivo» / «Spento»), non affidato solo al colore.
+- Pagina «Serve aiuto?»: l'app non chiama mai da sola, apre la schermata di chiamata del telefono solo quando si tocca il bottone. I numeri personali restano sul telefono.
 
 ## Tecnologie
 
@@ -83,10 +102,11 @@ Tutte le regole di sviluppo sono in [`CLAUDE.md`](CLAUDE.md). In sintesi:
 
 ```
 src/
-  app/            schermate (Expo Router): Pubblici (prima pagina), Vicini, Consigli, Iscrizioni, Tu
-  components/     componenti dell'interfaccia (bottoni, schede, intestazione, barra in basso)
-  data/           dati sintetici di esempio e confini dei comuni (ISTAT)
-  lib/            funzioni di supporto (distanze, salvataggio, voce)
+  app/            schermate (Expo Router): Pubblici (prima pagina), Vicini, Consigli, Iscrizioni, Tu,
+                  benvenuto e «Serve aiuto?» (aiuto.tsx)
+  components/     componenti dell'interfaccia (bottoni, schede, interruttori, mappa, intestazione)
+  data/           eventi di esempio (events.ts), buone abitudini (habits.ts), confini dei comuni ISTAT
+  lib/            funzioni di supporto (distanze, salvataggio, voce, lettura automatica, vibrazione)
   state/          impostazioni, iscrizioni, messaggi
   theme/          colori, font e dimensioni
 assets/
@@ -123,7 +143,7 @@ npm run comuni       # riscarica e semplifica i confini comunali ISTAT
 - **Confini dei comuni:** ISTAT, *Confini delle unità amministrative a fini statistici* 2026 (versione generalizzata) ed *Elenco dei comuni italiani*. Licenza [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.it), dati semplificati per l'app.
 - **Mappe:** © contributori di [OpenStreetMap](https://www.openstreetmap.org/copyright), licenza ODbL. Anche le coordinate dei punti di ritrovo sono state verificate su OpenStreetMap.
 - **Copertine illustrate:** realizzate per il progetto con le icone Lucide.
-- **Prototipo grafico originale:** realizzato con Canva. L'export HTML è conservato in `Testo.txt` come riferimento.
+- **Prototipo grafico originale:** realizzato dal team con uno strumento di grafica online; l'export HTML è conservato solo in locale e non è pubblicato.
 
 ## Licenza
 

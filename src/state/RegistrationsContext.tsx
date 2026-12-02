@@ -15,6 +15,8 @@ type RegistrationsContextValue = {
   choiceFor: (eventId: string) => Choice | null;
   setChoice: (eventId: string, choice: Choice) => void;
   remove: (eventId: string) => void;
+  /** Toglie tutte le scelte (per «Reimposta la demo») */
+  clearAll: () => void;
   /** Id degli eventi con «Ci sono», dal più recente */
   registeredIds: string[];
 };
@@ -69,18 +71,21 @@ export function RegistrationsProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const clearAll = useCallback(() => commit(() => ({})), [commit]);
+
   const value = useMemo<RegistrationsContextValue>(
     () => ({
       ready,
       choiceFor: (id) => choices[id]?.choice ?? null,
       setChoice,
       remove,
+      clearAll,
       registeredIds: Object.entries(choices)
         .filter(([, r]) => r.choice === 'yes')
         .sort((a, b) => b[1].at.localeCompare(a[1].at))
         .map(([id]) => id),
     }),
-    [choices, ready, setChoice, remove],
+    [choices, ready, setChoice, remove, clearAll],
   );
 
   return <RegistrationsContext.Provider value={value}>{children}</RegistrationsContext.Provider>;

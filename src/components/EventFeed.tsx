@@ -5,20 +5,24 @@ import { useMemo } from 'react';
 
 import { EVENTS, type EventKind } from '../data/events';
 import { distanceKm } from '../lib/geo';
+import { useAutoRead } from '../lib/useAutoRead';
 import { hasExamplesNear } from '../lib/useLocate';
 import { usePager } from '../lib/usePager';
+import { useRegistrations } from '../state/RegistrationsContext';
 import { DEMO_PLACE, RADIUS_OPTIONS, useSettings } from '../state/SettingsContext';
 import { colors } from '../theme/theme';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { Card } from './Card';
-import { EventCard } from './EventCard';
+import { EventCard, eventSpeech } from './EventCard';
 import { PageControls } from './PageControls';
 
-type Props = { kind: EventKind; what: string };
+/** heading: titolo della sezione, letto prima della scheda con la lettura automatica */
+type Props = { kind: EventKind; what: string; heading: string };
 
-export function EventFeed({ kind, what }: Props) {
+export function EventFeed({ kind, what, heading }: Props) {
   const { settings, update } = useSettings();
+  const { choiceFor } = useRegistrations();
   const { center } = settings.place;
   const age = settings.ageGroup;
 
@@ -34,8 +38,19 @@ export function EventFeed({ kind, what }: Props) {
   );
   const [page, setPage] = usePager(list.length);
   const nextRadius = RADIUS_OPTIONS.find((r) => r > settings.radiusKm);
+  const farAway = settings.place.mode === 'device' && !hasExamplesNear(center);
 
-  if (settings.place.mode === 'device' && !hasExamplesNear(center)) {
+  // Lettura automatica: sezione, posizione nell'elenco e annuncio della scheda visibile
+  const current = list[page];
+  useAutoRead(
+    farAway
+      ? `${heading}. Vicino a te non ci sono ancora attività. Puoi esplorare gli esempi di Roma.`
+      : current
+        ? `${heading}. ${what} ${page + 1} di ${list.length}. ${eventSpeech(current, center, choiceFor(current.id) === 'yes')}`
+        : `${heading}. Nessuna attività entro ${settings.radiusKm} chilometri.`,
+  );
+
+  if (farAway) {
     return (
       <Card>
         <AppText variant="subtitle">Vicino a te non ci sono ancora attività</AppText>

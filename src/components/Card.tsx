@@ -1,17 +1,20 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, radius } from '../theme/theme';
+import { useSettings } from '../state/SettingsContext';
+import { colors, highContrast, radius } from '../theme/theme';
 import { AppText } from './AppText';
 
 export function Card({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+  const { settings } = useSettings();
+  return <View style={[styles.card, style, settings.highContrast && styles.strong]}>{children}</View>;
 }
 
 /** Riquadro informativo (avvertenze, note sulle fonti) */
 export function Notice({ children }: { children: string }) {
+  const { settings } = useSettings();
   return (
-    <View style={styles.notice}>
+    <View style={[styles.notice, settings.highContrast && styles.strong]}>
       <AppText variant="small" color={colors.muted}>
         {children}
       </AppText>
@@ -20,6 +23,7 @@ export function Notice({ children }: { children: string }) {
 }
 
 const styles = StyleSheet.create({
+  strong: { borderColor: highContrast.border, borderWidth: 2 },
   card: {
     backgroundColor: colors.white,
     borderWidth: 1,

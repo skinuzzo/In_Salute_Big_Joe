@@ -42,3 +42,6 @@ yarn-error.*
 
 # Configurazione locale dell anteprima (percorsi personali)
 .claude/launch.json
+
+# Export HTML del prototipo grafico originale: solo riferimento locale, non pubblicato
+Testo.txt

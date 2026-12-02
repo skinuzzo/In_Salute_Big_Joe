@@ -1,6 +1,6 @@
 # CLAUDE.md — InSalute (Long Life Hack)
 
-Prototipo nato da un export Canva (`Testo.txt`, HTML single-file) da trasformare in un'app completa, stabile e pronta per la demo, per un hackathon in ambito sanitario e sociale.
+Prototipo nato da un export HTML single-file di un prototipo grafico (`Testo.txt`, solo locale) da trasformare in un'app completa, stabile e pronta per la demo, per un hackathon in ambito sanitario e sociale.
 
 ## REGOLE INDEROGABILI DELL'HACKATHON (ZERO TOLLERANZA)
 
@@ -40,9 +40,12 @@ Sviluppo per Milestone approvate dall'utente, una alla volta, con stop per il te
 - Utenti principali: **over 65**. Testo base 18 pt, target touch ≥ 56 pt, colori testo con contrasto ≥ 4,5:1 (il corallo `#ee795d` solo per grafica; per testo usare `#b8462a`).
 - Foto: solo con licenza libera e **senza marchi o scritte visibili**.
 - Node.js è installato in `~/.local/node/bin` (non nel PATH di sistema).
-- Palette (dal prototipo Canva): `--green:#173d34`, `--green2:#285a49`, `--cream:#faf8f2`, `--coral:#ee795d`, `--muted:#53645a`, `--line:#dce5da`, `--soft:#eaf1e8`. Font: Manrope (titoli), DM Sans (testo).
+- Palette (dal prototipo grafico originale): `--green:#173d34`, `--green2:#285a49`, `--cream:#faf8f2`, `--coral:#ee795d`, `--muted:#53645a`, `--line:#dce5da`, `--soft:#eaf1e8`. Font: Manrope (titoli), DM Sans (testo).
 - Sezioni: **Pubblici** (prima pagina, iniziative per la salute) · Vicini (soprattutto movimento) · Consigli (buone abitudini con traguardi) · Iscrizioni · Tu.
 - Eventi di esempio in `src/data/events.ts`, filtrati per zona, distanza e fascia d'età. Iniziative sui vaccini **solo informative** sulle campagne pubbliche, sempre con rimando a medico/farmacista; controlli gratuiti: il valore si porta al medico, nessuna interpretazione.
+- «Serve aiuto?» (`src/app/aiuto.tsx`, bottone «Aiuto» nell'intestazione): 112, 116117 (cure non urgenti e guardia medica; attivo in tutto il Lazio dal 24/08/2026, altrove da verificare sul sito della ASL), numeri del medico, della farmacia e di una persona di fiducia scritti dall'utente e salvati solo in locale. L'app non chiama mai da sola.
+- Accessibilità in «Tu»: dimensione testo, grassetto, contrasto elevato, lettura automatica (`useAutoRead`, in pausa se è attivo il lettore dello schermo), velocità voce, vibrazione, riduci animazioni.
 - Consigli: abitudini generali (fonti OMS/Ministero della Salute) in `src/data/habits.ts`; diario solo locale, storico iniziale di esempio dichiarato come tale.
 - Ogni evento/attività mostrato è etichettato come **attività di esempio**; le scelte «Ci sono» non sono prenotazioni.
-- Sorgente originale Canva: `Testo.txt` (da non modificare; serve come riferimento).
+- Sorgente originale: `Testo.txt` (da non modificare; serve come riferimento). È **escluso da Git** (`.gitignore`) perché contiene nomi di servizi commerciali: non va pubblicato.
+- Nessun nome di marca nemmeno nell'interfaccia (es. niente nomi di sistemi operativi o lettori di schermo: «lettore dello schermo del telefono»).

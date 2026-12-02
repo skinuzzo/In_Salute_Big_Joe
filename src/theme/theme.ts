@@ -1,4 +1,4 @@
-// Tema grafico di InSalute, derivato dal prototipo Canva.
+// Tema grafico di InSalute, derivato dal prototipo grafico originale.
 // Ogni colore usato per il testo rispetta almeno il contrasto WCAG AA (4,5:1).
 
 export const colors = {
@@ -16,6 +16,25 @@ export const colors = {
   focus: '#ee795d',
   shadow: '#173d34',
 } as const;
+
+// Contrasto elevato (sezione «Tu»): testi quasi neri e bordi marcati
+export const highContrast = {
+  text: '#0b211b', // 16:1 su crema
+  coralText: '#8f3219', // 7:1 su crema
+  border: '#173d34',
+} as const;
+
+const HC_TEXT: Record<string, string> = {
+  [colors.green]: highContrast.text,
+  [colors.green2]: highContrast.text,
+  [colors.muted]: highContrast.text,
+  [colors.navInactive]: highContrast.text,
+  [colors.coralText]: highContrast.coralText,
+  '#d7e6dc': colors.white,
+};
+
+/** Colore del testo da usare quando il contrasto elevato è attivo */
+export const contrastColor = (color: string) => HC_TEXT[color] ?? color;
 
 export const fonts = {
   heading: 'Manrope_800ExtraBold',

@@ -1,16 +1,16 @@
 // Sezione «Consigli» (Milestone 3): piccole buone abitudini di ogni giorno, con un tono simpatico
 // e qualche gratificazione (festa, serie di giorni, traguardi). Tutto resta sul telefono.
-import * as Haptics from 'expo-haptics';
 import { useFocusEffect } from 'expo-router';
 import { Flame, Lock } from 'lucide-react-native';
 import { useCallback } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '../../components/AppText';
 import { Notice } from '../../components/Card';
 import { HabitCard } from '../../components/HabitCard';
 import { Screen } from '../../components/Screen';
 import { CHEERS, HABITS, dayMessage } from '../../data/habits';
+import { successFeedback } from '../../lib/haptics';
 import { stopSpeaking } from '../../lib/speech';
 import { useHabits } from '../../lib/useHabits';
 import { useSettings } from '../../state/SettingsContext';
@@ -42,9 +42,7 @@ export default function ConsigliScreen() {
       toast.show('Va bene, l’abbiamo tolta da quelle di oggi.');
       return;
     }
-    if (Platform.OS !== 'web') {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    }
+    successFeedback();
     const badgeText = newBadges.length
       ? ` Nuovo traguardo: ${newBadges.map((b) => `«${b.title}»`).join(' e ')}!`
       : '';
@@ -57,6 +55,11 @@ export default function ConsigliScreen() {
       title="Buone abitudini,"
       highlight="un sorriso alla volta."
       intro="Scegli quello che ti va, quando ti va. Ogni gesto conta!"
+      readAloud={
+        ready
+          ? `Buone abitudini. Oggi hai fatto ${done} buone abitudini su ${total}. ${dayMessage(done, total)}`
+          : false
+      }
     >
       {/* Riepilogo di oggi */}
       <View

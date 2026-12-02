@@ -1,5 +1,5 @@
 // Mappa semplice del punto di ritrovo, costruita con le tessere di OpenStreetMap (open data).
-// Nessuna libreria di mappe commerciale: funziona uguale su iPhone, Android e browser.
+// Nessuna libreria di mappe commerciale: funziona uguale su ogni telefono e nel browser.
 // Pensata per chi ha poca dimestichezza: niente trascinamenti, solo «+» e «−» grandi.
 import { MapPin, Minus, Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
